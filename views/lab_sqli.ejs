@@ -1,0 +1,115 @@
+<%- include('partials/header') %>
+<link rel="stylesheet" href="/css/sqli.css">
+<%
+  var EP = { search: 'Branch & ATM locator', track: 'Transaction status', login: 'NetBanking sign-in' };
+  function node(id, icon, label, st, sub) { return '<div class="pnode st-' + st + '" data-node="' + id + '"><div class="pbox"><svg class="ic"><use href="/img/icons.svg#' + icon + '"></use></svg><b>' + label + '</b><span class="pstate">' + sub + '</span></div></div>'; }
+  var r = result;
+  function layer(name) { if (!r) return null; for (var k = 0; k < r.layers.length; k++) if (r.layers[k].layer.indexOf(name) === 0) return r.layers[k]; return null; }
+  var fwS = 'idle', fwT = blocked ? 'block rule' : 'open', idsS = 'idle', idsT = 'watching', wafS = waf ? 'idle' : 'off', wafT = waf ? 'rule on' : 'off', appS = 'idle', appT = build, dbS = 'idle', dbT = 'live rows';
+  if (r) {
+    var L = layer('Firewall'); if (L) { fwS = L.state === 'blocked' ? 'blocked' : 'pass'; fwT = L.state === 'blocked' ? 'dropped' : 'passed'; }
+    L = layer('IDS'); if (L) { idsS = L.state === 'alert' ? 'alert' : 'pass'; idsT = L.state === 'alert' ? 'alert raised' : 'no match'; }
+    L = layer('WAF'); if (L) { wafS = L.state === 'blocked' ? 'blocked' : (L.state === 'off' ? 'off' : 'pass'); wafT = L.state === 'blocked' ? '403 blocked' : (L.state === 'off' ? 'off' : 'passed'); }
+    L = layer('App'); if (L) { appS = L.state === 'breached' ? 'breached' : 'safe'; appT = L.state === 'breached' ? 'injected' : 'parameterised'; dbS = r.leaked ? 'breached' : 'safe'; dbT = r.leaked ? 'rows leaked' : 'intact'; }
+  }
+%>
+<div class="page-head"><div><div class="eyebrow">Application security · red team vs blue team</div><h1>SQL injection — live database console</h1>
+  <p class="lead">Watch the attack hit a real database: build <b id="build-name"><%= build %></b>, its own tables (<span class="mono"><%= tables.join(', ') %></span>). The rows below are read <b>live</b> from that database on every request.</p></div>
+  <div class="btn-row"><a class="btn" href="/staff/store">Open the web app</a><a class="btn" href="/staff/attack">Scoreboard</a></div></div>
+<%- include('partials/demo', { section: '§4.2–4.3 OWASP A03 Injection, WAF, secure SDLC; §3.7 web-attack use case; risk R5', what: 'Red: run a payload and watch the exact SQL hit the database, the real rows leak, and the before→after. Blue: block the IP, enable the WAF, deploy the patched build — the same payload now fails at a visible layer and the live rows are proved intact. The read-only query box lets you confirm the rows independently.', rubric: RUBRIC.email }) %>
+
+<div class="card" id="pipeline-card">
+  <div class="card-head"><h2>Request path</h2><div class="pipe-legend"><span><i class="l-pass"></i>passed</span><span><i class="l-alert"></i>alert</span><span><i class="l-blocked"></i>blocked</span><span><i class="l-breached"></i>breached</span></div></div>
+  <div class="pipeline" id="pipeline">
+    <%- node('attacker', 'target', 'Attacker', 'attacker', attackerIp) %>
+    <%- node('firewall', 'shield', 'Firewall', fwS, fwT) %>
+    <%- node('ids', 'radar', 'IDS', idsS, idsT) %>
+    <%- node('waf', 'lock', 'WAF', wafS, wafT) %>
+    <%- node('app', 'chip', 'App', appS, appT) %>
+    <%- node('db', 'db', 'Database', dbS, dbT) %>
+  </div>
+  <div id="outcome"><% if (r) { %><div class="outcome <%= r.leaked ? 'o-red' : 'o-blue' %>"><svg class="ic"><use href="/img/icons.svg#<%= r.leaked ? 'alarm' : 'shield' %>"></use></svg><span class="big"><%= r.leaked ? 'DATA LEAKED' : (r.blockedBy ? 'BLOCKED' : 'NO LEAK') %></span><span class="small"><%= EP[r.endpoint] %> · <%= r.blockedBy ? 'stopped by ' + r.blockedBy.toUpperCase() : r.build + ' build' %></span></div><% } %></div>
+</div>
+
+<div class="rvb mt">
+  <section class="side-red"><div class="side-head"><h2><svg class="ic"><use href="/img/icons.svg#target"></use></svg>Red team: attack</h2><span class="tag">source <%= attackerIp %></span></div>
+    <div class="side-body">
+      <div class="payload-grid"><% payloads.forEach(function (p) { %><button class="btn btn-sm payload" type="button" data-endpoint="<%= p.endpoint %>" data-payload="<%= p.value %>" title="<%= p.expect %>"><span class="badge"><%= EP[p.endpoint] %></span> <%= p.label %></button><% }); %></div>
+      <div class="btn-row mt"><button class="btn btn-danger big-btn" type="button" id="run-attack"><svg class="ic"><use href="/img/icons.svg#play"></use></svg>Run attack</button><span class="small muted" id="last-payload">UNION dump of customers</span></div>
+      <details class="more"><summary>Custom request</summary>
+        <form id="attack-form" method="post" action="/staff/lab/sqli/attack" class="toolform mt">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div><label for="ep">Feature</label><select id="ep" name="endpoint"><option value="search">Branch &amp; ATM locator</option><option value="track">Transaction status</option><option value="login">NetBanking sign-in (username)</option></select></div>
+          <div><label for="as">Source</label><select id="as" name="as"><option value="attacker">Attacker <%= attackerIp %></option><option value="customer">Customer <%= customerIp %></option></select></div>
+          <div class="field-full"><label for="in">Input</label><input id="in" name="input" maxlength="200" class="mono" value="<%= r ? r.input : "' UNION SELECT id, name, email, mobile FROM customers --" %>"></div>
+          <div><label for="pw">Password (sign-in only)</label><input id="pw" name="password" maxlength="100" class="mono"></div>
+          <div><button class="btn btn-danger" type="submit">Send request</button></div>
+        </form></details>
+      <div id="lab-result" class="mt">
+        <% if (r && r.sql) { %>
+          <h3>SQL the server executed</h3><div class="codebox"><%= r.sql %></div>
+          <% if (r.intended) { %>
+            <div class="ba mt">
+              <div class="ba-col ba-before"><div class="ba-head">Supposed to return</div><div class="ba-note"><%= r.intended.loggedIn ? ('sign-in as ' + r.intended.loggedIn.username) : (r.intended.rejected ? 'input rejected (bad format)' : r.intended.count + ' row(s)') %></div></div>
+              <div class="ba-arrow">→</div>
+              <div class="ba-col ba-after <%= r.leaked ? 'hit' : '' %>"><div class="ba-head">Actually returned</div><div class="ba-note"><%= r.bypass ? 'signed in with no password' : (r.error ? 'raw database error' : r.rows.length + ' row(s)') %></div></div>
+            </div>
+          <% } %>
+        <% } else if (!r) { %><div class="empty">Pick a payload and press Run attack. The exact SQL, the leaked rows and the before→after appear here.</div><% } %>
+        <% if (r && r.error) { %><div class="notice n-err"><%= r.error %></div><% } %>
+        <% if (r && r.rows.length) { %><div class="table-wrap <%= r.leaked ? 'leak' : '' %>"><table class="tbl compact"><tbody><% r.rows.forEach(function (row) { %><tr><% Object.keys(row).forEach(function (k) { %><td class="mono small"><%= row[k] %></td><% }); %></tr><% }); %></tbody></table></div><% } %>
+      </div>
+    </div></section>
+
+  <section class="side-blue"><div class="side-head"><h2><svg class="ic"><use href="/img/icons.svg#shield"></use></svg>Blue team: defend</h2><span class="tag"><span class="dot" id="live-dot"></span> live detections</span></div>
+    <div class="side-body">
+      <div class="defence-list" id="defences">
+        <div class="defence <%= blocked ? 'on' : 'off' %>" data-def="block"><svg class="ic"><use href="/img/icons.svg#shield"></use></svg><div><b>Block attacker IP</b><span>firewall deny rule for <%= attackerIp %></span></div>
+          <form method="post" action="/staff/lab/sqli/defence" class="inline" data-defence><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="<%= blocked ? 'unblock' : 'block' %>"><button class="btn btn-sm <%= blocked ? '' : 'btn-blue' %>" type="submit"><%= blocked ? 'Turn off' : 'Turn on' %></button></form></div>
+        <div class="defence <%= waf ? 'on' : 'off' %>" data-def="waf"><svg class="ic"><use href="/img/icons.svg#lock"></use></svg><div><b>WAF SQL injection rule</b><span>returns HTTP 403 at the edge</span></div>
+          <form method="post" action="/staff/lab/sqli/defence" class="inline" data-defence><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="<%= waf ? 'waf-off' : 'waf-on' %>"><button class="btn btn-sm <%= waf ? '' : 'btn-blue' %>" type="submit"><%= waf ? 'Turn off' : 'Turn on' %></button></form></div>
+        <div class="defence <%= build === 'patched' ? 'on' : 'off' %>" data-def="build"><svg class="ic"><use href="/img/icons.svg#chip"></use></svg><div><b>Patched build</b><span>parameterised queries + input validation</span></div>
+          <form method="post" action="/staff/lab/sqli/defence" class="inline" data-defence><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="<%= build === 'patched' ? 'vulnerable' : 'patched' %>"><button class="btn btn-sm <%= build === 'patched' ? '' : 'btn-blue' %>" type="submit"><%= build === 'patched' ? 'Roll back' : 'Deploy' %></button></form></div>
+      </div>
+      <div class="btn-row mt"><form method="post" action="/staff/lab/sqli/defence" class="inline" data-defence><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="reset"><button class="btn btn-sm btn-ghost" type="submit">Reset all defences</button></form></div>
+      <h3 class="mt">Detections <span class="badge b-info" id="lab-count"><%= alerts.length %></span></h3>
+      <div class="alert-list" id="lab-alerts">
+        <% alerts.forEach(function (a) { %><div class="alert-card sev-<%= a.severity %>"><div class="meta"><span class="badge b-<%= a.severity %>"><%= a.severity %></span><b><%= a.rule %></b><span class="badge b-info"><%= a.mitre_id %></span><span class="badge"><%= a.status %></span></div><div class="small mono"><%= a.detail %></div><div class="small muted mono">#<%= a.id %> · src <%= a.src_ip %> · <%= ago(a.at) %></div></div><% }); %>
+        <% if (!alerts.length) { %><div class="empty" id="lab-empty">No detections yet.</div><% } %>
+      </div>
+    </div></section>
+</div>
+
+<div class="card mt" id="livedb-card">
+  <div class="card-head"><h2><svg class="ic"><use href="/img/icons.svg#db"></use></svg>Live database — the real rows under attack</h2>
+    <span class="tag"><span class="dot" id="db-dot"></span> read live from the sandbox DB</span></div>
+  <p class="small muted">Exactly what the pre-release build stores right now — including the columns an attacker is after (<span class="sens">email</span>, <span class="sens">mobile</span>, <span class="sens">password_hash</span>). When a payload leaks, the rows it pulled out flash here, from this same database.</p>
+  <div class="db-grid" id="live-db">
+    <% snapshot.forEach(function (t) { %>
+      <div class="db-table" data-table="<%= t.name %>">
+        <div class="db-table-head"><b class="mono"><%= t.name %></b><span class="badge b-info"><%= t.count %> rows</span></div>
+        <div class="table-wrap"><table class="tbl compact"><thead><tr><% t.cols.forEach(function (c) { %><th class="<%= t.sensitive.indexOf(c) >= 0 ? 'sens' : '' %>"><%= c %></th><% }); %></tr></thead>
+          <tbody><% t.rows.forEach(function (row) { %><tr data-row-key="<%= t.name %>:<%= row.id %>"<%= (t.flag && row[t.flag]) ? ' class="row-internal"' : '' %>><% t.cols.forEach(function (c) { %><td class="mono small <%= t.sensitive.indexOf(c) >= 0 ? 'sens' : '' %>"><%= row[c] %></td><% }); %></tr><% }); %></tbody></table></div>
+      </div>
+    <% }); %>
+  </div>
+</div>
+
+<div class="card mt" id="query-card">
+  <div class="card-head"><h2><svg class="ic"><use href="/img/icons.svg#search"></use></svg>Read-only query console</h2><span class="tag">SELECT only · sandbox DB</span></div>
+  <p class="small muted">Run your own <b>SELECT</b> against the same database to confirm the rows are really there. Writes, DDL, multiple statements and comments are refused; it can never reach the console's own tables.</p>
+  <div class="chips query-chips"><% [["SELECT name, email, mobile FROM customers", 'customers'], ["SELECT username, password_hash, role FROM nb_users", 'nb_users'], ["SELECT name, address FROM branches WHERE hidden = 1", 'hidden branches'], ["SELECT ref, amount, channel FROM transactions", 'transactions']].forEach(function (c) { %><button class="chip" type="button" data-query="<%= c[0] %>"><%= c[1] %></button><% }); %></div>
+  <div class="query-box mt">
+    <textarea id="qbox" class="mono" rows="3" maxlength="500" spellcheck="false" placeholder="SELECT name, email, mobile FROM customers">SELECT name, email, mobile FROM customers</textarea>
+    <div class="btn-row"><button class="btn btn-navy" type="button" id="run-query"><svg class="ic"><use href="/img/icons.svg#play"></use></svg>Run SELECT</button><span class="small muted" id="query-meta"></span></div>
+  </div>
+  <div id="query-result" class="mt"><div class="empty">Results of your SELECT appear here.</div></div>
+</div>
+
+<details class="more mt"><summary>Why the patched build is safe</summary>
+  <div class="codebox"><span class="hl">// vulnerable: input concatenated into SQL</span>
+`... WHERE (city || ' ' || name) LIKE '%${q}%'`
+<span class="hl-ok">// patched: input bound as a parameter</span>
+db.prepare("... LIKE ? ESCAPE '\\'").all(`%${escaped}%`)</div>
+  <p class="small">The payload is bound as a value and can never change the query. Reference-format checks (NBTXN-1234) and generic errors remove the error-based leak. A stacked <span class="mono">'; DROP TABLE …</span> never runs: node:sqlite executes a single statement per call, so the second statement is never compiled — which is why the live rows above are still all present after every attack.</p></details>
+<%- include('partials/footer', { scripts: ['soc', 'sqli-console'] }) %>

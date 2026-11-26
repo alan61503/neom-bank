@@ -1,0 +1,13 @@
+<%- include('partials/auth-top') %>
+<div class="auth-grid single">
+  <section class="auth-form center">
+    <span class="ok-ring-lg"><%- ic('check-circle', 'ic-xl') %></span>
+    <h1>You have logged out<%= name ? `, ${name}` : '' %></h1>
+    <p class="sub">Your session has ended and has been removed from our servers. Close this window if you are on a shared device.</p>
+    <div class="actions center-actions sp-24">
+      <a class="btn btn-navy" href="/netbanking/login">Log in again</a>
+      <a class="btn btn-line" href="/">Neom Bank home</a>
+    </div>
+  </section>
+</div>
+<%- include('partials/auth-bottom') %>

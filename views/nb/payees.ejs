@@ -1,0 +1,22 @@
+<%- include('partials/top') %>
+<div class="pagehead"><div><h1>Payees</h1><p>New payees: up to <%= inr(coolCap, { decimals: 0 }) %> in the first <%= coolHours %> hours</p></div><a class="btn btn-gold" href="/netbanking/payees/new"><%- ic('plus') %> Add payee</a></div>
+<section class="card">
+  <% if (!rows.length) { %>
+  <div class="empty"><%- ic('users') %><h3>No payees yet</h3><p>Add someone you pay often.</p><a class="btn btn-navy btn-sm" href="/netbanking/payees/new">Add payee</a></div>
+  <% } else { rows.forEach(function (b) { const cool = b.status === 'ACTIVE' && b.cooling_until && Date.parse(b.cooling_until) > Date.now(); %>
+  <div class="lrow">
+    <span class="li"><%= initials(b.nickname) %></span>
+    <div class="lt"><b><%= b.nickname %> <span class="muted small">· <%= b.name %></span></b><span><%= b.bank_name %> · <%= maskAccount(b.account_last4) %> · <%= b.ifsc %></span></div>
+    <div class="la">
+      <% if (b.status === 'PENDING') { %><span class="chip chip-warn">Needs activation</span><a class="btn btn-navy btn-sm" href="/netbanking/payees/<%= b.id %>/activate">Activate</a>
+      <% } else if (cool) { %><span class="chip chip-gold" title="Lower limit until <%= fmtDateTime(b.cooling_until) %>">New · limit <%= inr(coolCap, { decimals: 0 }) %></span><a class="btn btn-gold btn-sm" href="/netbanking/pay?type=<%= b.kind === 'NEOM' ? 'neom' : 'other' %>&amp;payee=<%= b.id %>">Pay</a>
+      <% } else { %><span class="chip chip-ok">Active</span><a class="btn btn-gold btn-sm" href="/netbanking/pay?type=<%= b.kind === 'NEOM' ? 'neom' : 'other' %>&amp;payee=<%= b.id %>">Pay</a><% } %>
+      <form method="post" action="/netbanking/payees/<%= b.id %>/delete" data-confirm="Remove <%= b.nickname %> from your payees?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn-ghost btn-sm" type="submit" aria-label="Remove <%= b.nickname %>"><%- ic('trash', 'ic-sm') %></button>
+      </form>
+    </div>
+  </div>
+  <% }); } %>
+</section>
+<%- include('partials/bottom') %>

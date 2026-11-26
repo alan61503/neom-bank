@@ -1,0 +1,29 @@
+<%- include('partials/top') %>
+<div class="no-print"><%- include('partials/steps', { step: 3 }) %></div>
+<section class="receipt">
+  <div class="receipt-head">
+    <span class="ok-ring <%= p.status === 'ACCEPTED' ? 'pending' : '' %>"><%- ic(p.status === 'ACCEPTED' ? 'clock' : 'check') %></span>
+    <h1><%= p.status === 'ACCEPTED' ? 'Transfer accepted' : 'Payment successful' %></h1>
+    <div class="r-amt"><%= inr(p.amount_paise) %></div>
+    <p class="small muted"><%= p.status === 'ACCEPTED' ? 'Debited and placed in the ' + p.kind + ' queue. Credit depends on the beneficiary bank.' : 'Completed ' + fmtDateTime(p.created_at) %></p>
+  </div>
+  <div class="receipt-body">
+    <dl class="kv">
+      <dt>Reference</dt><dd class="refno"><%= p.ref %></dd>
+      <% if (p.utr) { %><dt><%= p.kind === 'NEFT' ? 'UTR' : 'RRN' %></dt><dd class="refno"><%= p.utr %></dd><% } %>
+      <dt>Status</dt><dd><span class="chip <%= p.status === 'SUCCESS' ? 'chip-ok' : 'chip-gold' %>"><%= statusLabel %></span></dd>
+      <dt>Type</dt><dd><%= kindLabel %></dd>
+      <dt>To</dt><dd><%= p.payee_name %><div class="tiny muted"><%= p.payee_detail %></div></dd>
+      <dt>From</dt><dd><%= from.product %><div class="tiny muted"><%= maskAccount(from.number) %></div></dd>
+      <% if (p.remarks) { %><dt>Remarks</dt><dd><%= p.remarks %></dd><% } %>
+      <dt>Date &amp; time</dt><dd><%= fmtDateTime(p.created_at) %></dd>
+      <dt>Charges</dt><dd>₹0.00</dd>
+    </dl>
+  </div>
+  <div class="receipt-foot">
+    <button class="btn btn-line" type="button" data-print><%- ic('print') %> Print</button>
+    <a class="btn btn-line" href="/netbanking/accounts/<%= p.from_account_id %>"><%- ic('doc') %> Statement</a>
+    <a class="btn btn-gold" href="/netbanking/pay">New transfer</a>
+  </div>
+</section>
+<%- include('partials/bottom') %>

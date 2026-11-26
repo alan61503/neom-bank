@@ -1,0 +1,18 @@
+<%- include('partials/top') %>
+<div class="pagehead"><div><h1>Service requests</h1></div></div>
+<section class="quick quick-3">
+  <a href="/netbanking/services/cheque-book"><span class="qi"><%- ic('chequebook') %></span>Order cheque book</a>
+  <a href="/netbanking/services/stop-cheque"><span class="qi"><%- ic('hand') %></span>Stop a cheque</a>
+  <a href="/netbanking/services/contact"><span class="qi"><%- ic('user') %></span>Update mobile / email</a>
+</section>
+<section class="card sp-top-16">
+  <div class="card-head"><h3>Your requests</h3></div>
+  <% if (!rows.length) { %><div class="empty"><%- ic('request') %><h3>No requests yet</h3></div><% } else { rows.forEach(function (r) { %>
+  <div class="lrow">
+    <span class="li"><%- ic(REQ_ICON[r.type] || 'request') %></span>
+    <div class="lt"><b><%= REQ_LABEL[r.type] || r.type %> <span class="refno tiny muted">· <%= r.ref %></span></b><span><%= r.summary %></span></div>
+    <div class="la"><div class="right"><span class="chip <%= /Completed|Delivered/.test(r.status) ? 'chip-ok' : r.status === 'Rejected' ? 'chip-danger' : 'chip-gold' %>"><%= r.status %></span><div class="tiny muted"><%= fmtDate(r.updated_at) %></div></div></div>
+  </div>
+  <% }); } %>
+</section>
+<%- include('partials/bottom') %>

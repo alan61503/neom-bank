@@ -1,0 +1,14 @@
+    </main>
+    <footer class="foot">
+      <span><b>Neom Bank</b> · Security Operations · Restricted to authorised staff</span>
+      <span>All actions on this portal are recorded in the tamper-evident audit log.</span>
+    </footer>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite">
+  <% if (flash) { %><div class="toast t-<%= flash.type %>" role="status"><div><%= flash.msg %></div><button class="x" type="button" aria-label="Dismiss">&times;</button></div><% } %>
+</div>
+<script src="/js/app.js"></script>
+<% if (typeof scripts !== 'undefined') { scripts.forEach(function (s) { %><script src="/js/<%= s %>.js"></script><% }); } %>
+</body>
+</html>

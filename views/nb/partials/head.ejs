@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title ? `${title} | Neom Bank Net Banking` : 'Neom Bank Net Banking' %></title>
+<meta name="theme-color" content="#081A33">
+<meta name="robots" content="noindex">
+<% if (typeof csrfToken !== 'undefined' && csrfToken) { %><meta name="csrf-token" content="<%= csrfToken %>"><% } %>
+<link rel="icon" href="/img/bank/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/bank.css">
+<script src="/js/bank/nb.js" defer></script>
+</head>

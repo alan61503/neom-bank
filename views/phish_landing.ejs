@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Neom Bank SSO</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="fake-sso">
+  <div class="fake-card">
+    <div class="fake-url">https://login.<%= c.from_addr.split('@')[1] %>/sso?session=…</div>
+    <div class="fake-logo"><span class="sq">N</span>Neom Bank</div>
+    <h2>Sign in</h2>
+    <p class="small">Your password expires today. Sign in to keep your current password.</p>
+    <form method="post" action="/staff/phish/l/<%= m.token %>" autocomplete="off">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div><label for="fu">Work email</label><input id="fu" name="username" autocomplete="off" placeholder="first.last@neombank.in"></div>
+      <div class="mt"><label for="fp">Password</label><input id="fp" name="password" type="password" autocomplete="off"></div>
+      <button class="btn btn-navy mt" type="submit">Sign in</button>
+    </form>
+    <p class="small muted mt">Single sign-on for Neom Bank staff</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+<div class="page-head"><div><div class="eyebrow">Network security</div><h1>Firewall rules</h1>
+  <p class="lead">Top-down, first match wins, rule 20 denies everything else.</p></div>
+  <a class="btn" href="/staff/network">Animated packet view &rarr;</a></div>
+<%- include('partials/demo', { section: '§3.6 Firewall design and consolidated rule table (top-down, first match, default deny)', what: 'Evaluates arbitrary traffic against the report rule base and shows ALLOW/DENY, which rule matched, the full trace, the default-deny fall-through, and emergency blocks added by the SOC.', rubric: RUBRIC.design }) %>
+
+<div class="card">
+  <form method="post" action="/staff/firewall" class="toolform">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div><label for="src">Source zone</label><select name="src" id="src" required><% zones.forEach(function (z) { %><option value="<%= z.id %>" <%= form && form.src === z.id ? 'selected' : '' %>><%= z.label %></option><% }); %></select></div>
+    <div><label for="dst">Destination zone</label><select name="dst" id="dst" required><% zones.forEach(function (z) { %><option value="<%= z.id %>" <%= form && form.dst === z.id ? 'selected' : '' %>><%= z.label %></option><% }); %></select></div>
+    <div><label for="proto">Protocol</label><select name="proto" id="proto"><% ['TCP', 'UDP', 'any'].forEach(function (p) { %><option value="<%= p %>" <%= form && form.proto === p ? 'selected' : '' %>><%= p %></option><% }); %></select></div>
+    <div><label for="port">Destination port</label><input type="number" name="port" id="port" min="0" max="65535" value="<%= form ? form.port : 443 %>" required></div>
+    <div><label for="srcIp">Source IP (optional)</label><input name="srcIp" id="srcIp" maxlength="15" value="<%= form ? form.srcIp : '' %>" placeholder="e.g. 198.51.100.77"></div>
+    <div><button class="btn btn-primary" type="submit">Evaluate</button></div>
+  </form>
+  <details class="more"><summary>Sample flows</summary><p class="small">Internet → CloudFront/WAF TCP 443 (ALLOW, rule 1) · Internet → RDS/Redis TCP 5432 (DENY, rule 20) · VLAN 70 CCTV → Internet (DENY, rule 14) · an IP blocked by the SOC (DENY, dynamic rule).</p></details>
+
+  <% if (result) { %>
+    <div class="verdict verdict-<%= result.action === 'ALLOW' ? 'allow' : 'deny' %>">
+      <div class="verdict-head"><span class="verdict-badge"><%= result.action %></span>
+        <% if (result.isDefault) { %><span>matched the DEFAULT-DENY (rule 20) — no explicit rule permitted this flow</span>
+        <% } else if (result.dynamic) { %><span>matched dynamic rule <%= result.matched.n %> — <%= result.matched.note %></span>
+        <% } else { %><span>matched rule #<%= result.matched.n %></span><% } %></div>
+      <% if (result.matched) { %><table class="tbl compact mt"><thead><tr><th>#</th><th>Source</th><th>Destination</th><th>Port/protocol</th><th>Action</th><th>Justification</th></tr></thead><tbody>
+        <tr class="rule-hit"><td><%= result.matched.n %></td><td><%= result.matched.srcText %></td><td><%= result.matched.dstText %></td><td class="mono"><%= result.matched.portText %></td><td><%= result.matched.action %></td><td><%= result.matched.note %></td></tr></tbody></table><% } %>
+      <details class="more"><summary>Evaluation trace (rules tested in order until first match)</summary>
+        <table class="tbl compact"><thead><tr><th>Rule</th><th>src?</th><th>dst?</th><th>proto?</th><th>port?</th><th>match?</th></tr></thead><tbody>
+          <% result.trace.forEach(function (t) { %><tr class="<%= t.hit ? 'rule-hit' : '' %><%= t.dynamic ? ' row-dyn' : '' %>"><td><%= t.n %></td><td><%= t.okSrc ? 'yes' : 'no' %></td><td><%= t.okDst ? 'yes' : 'no' %></td><td><%= t.okProto ? 'yes' : 'no' %></td><td><%= t.okPort ? 'yes' : 'no' %></td><td><%= t.hit ? 'MATCH' : '' %></td></tr><% }); %>
+        </tbody></table></details>
+    </div>
+  <% } %>
+</div>
+
+<div class="card mt"><div class="card-head"><h2>Consolidated firewall rule base</h2><span class="small muted">top-down · first match · rule 20 denies and logs everything else</span></div>
+  <div class="table-wrap"><table class="tbl compact"><thead><tr><th>#</th><th>Source</th><th>Destination</th><th>Port / protocol</th><th>Action</th><th>Justification</th><th></th></tr></thead><tbody>
+    <% dyn.forEach(function (r, k) { var row = blocks[k]; %><tr class="row-dyn<%= result && result.matched && result.matched.n === r.n ? ' rule-hit' : '' %>"><td><span class="badge b-dyn"><%= r.n %></span></td><td><%= r.srcText %></td><td>Any</td><td class="mono">Any</td><td><span class="pill pill-deny">DENY</span></td>
+      <td class="small"><%= r.note %> <span class="muted">· by <%= row.created_by %>, <%= ago(row.created_at) %></span></td>
+      <td><% if (can('soc.respond') && row.kind === 'block_ip') { %><form method="post" action="/staff/firewall/dynamic/<%= row.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-ghost" type="submit">Remove</button></form><% } %></td></tr><% }); %>
+    <% rules.forEach(function (r) { %><tr class="<%= r.isDefault ? 'rule-default' : '' %><%= result && result.matched && result.matched.n === r.n ? ' rule-hit' : '' %>"><td><%= r.n %></td><td><%= r.srcText %></td><td><%= r.dstText %></td><td class="mono"><%= r.portText %></td>
+      <td><span class="pill <%= r.action === 'ALLOW' ? 'pill-allow' : 'pill-deny' %>"><%= r.action %></span></td><td class="small"><%= r.note %></td><td></td></tr><% }); %>
+  </tbody></table></div>
+  <% if (!dyn.length) { %><p class="small muted mt">No dynamic rules. Blocks raised in the <a href="/staff/soc">SOC</a> appear above rule 1.</p><% } %>
+</div>
+<%- include('partials/footer') %>

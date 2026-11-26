@@ -1,0 +1,27 @@
+<%- include('partials/head', { title: 'Contact Us', desc: 'Neom Bank customer care numbers, email and branch contacts.' }) %>
+<%- include('partials/header', { segment: 'personal', active: 'Help' }) %>
+<main id="main">
+  <section class="phero"><div class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / Contact</div>
+    <h1>Contact us</h1>
+    <p class="lead">We answer 24×7 for cards and fraud. Everything else, 8 am – 8 pm.</p>
+  </div></section>
+  <section class="section-tight"><div class="wrap stack-lg">
+    <div class="grid-3">
+      <div class="pcard"><span class="pi"><%- ic('headset') %></span><h3>Customer care</h3><div class="pfig"><%= BANK.care %></div><p class="small muted">Toll-free from India · 24×7</p></div>
+      <div class="pcard"><span class="pi"><%- ic('globe') %></span><h3>From abroad</h3><div class="pfig"><%= BANK.careAlt %></div><p class="small muted">Standard charges apply</p></div>
+      <div class="pcard"><span class="pi"><%- ic('mail') %></span><h3>Email</h3><div class="pfig pfig-sm"><%= BANK.careEmail %></div><p class="small muted">Reply within 1 working day</p></div>
+    </div>
+    <div class="advisory">
+      <span class="adv-ic"><%- ic('lock') %></span>
+      <div><h3>Lost your card or saw a transaction you did not make?</h3><p class="small muted">Block it now in net banking, or call <%= BANK.care %> and press 1.</p></div>
+      <a class="btn btn-gold" href="/netbanking/login">Block card</a>
+    </div>
+    <div class="grid-2">
+      <div class="card card-pad stack-sm"><h3>Write to us</h3><p class="small muted">Customer Service, <%= BANK.legal %><br><%= BANK.headOffice %></p></div>
+      <div class="card card-pad stack-sm"><h3>Not resolved?</h3><p class="small muted">Escalate through our three-level grievance process.</p><a class="more" href="/grievance">Grievance redressal <%- ic('arrow-right') %></a></div>
+    </div>
+  </div></section>
+  <div class="section-tight"></div>
+</main>
+<%- include('partials/footer') %>

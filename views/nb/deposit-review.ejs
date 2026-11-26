@@ -1,0 +1,27 @@
+<%- include('partials/top') %>
+<div class="pagehead"><div><h1>Confirm deposit</h1></div></div>
+<%- include('partials/steps', { step: 1, stepNames: ['Details', 'Confirm', 'Done'] }) %>
+<div class="narrow">
+  <section class="card">
+    <div class="card-body">
+      <div class="review-amt"><span>Fixed deposit · <%= pend.days %> days</span><b><%= inr(pend.amount) %></b></div>
+      <div class="fd-figs fd-figs-lg">
+        <div><span>Rate</span><b><%= pct(q.bps) %> p.a.</b></div>
+        <div><span>Interest</span><b class="cr">+<%= inr(q.interest) %></b></div>
+        <div><span>At maturity</span><b><%= inr(q.maturity) %></b></div>
+      </div>
+      <dl class="kv">
+        <dt>Matures on</dt><dd><%= fmtDate(q.maturityDate) %></dd>
+        <dt>Debit from</dt><dd><%= acct.product %> · <%= maskAccount(acct.number) %></dd>
+        <dt>Payout to</dt><dd>Same account, on maturity</dd>
+        <dt>Early closure</dt><dd><%= pct(rates.PREMATURE_PENALTY_BPS) %> lower rate</dd>
+      </dl>
+    </div>
+    <form class="card-foot row-between" method="post" action="/netbanking/deposits/review/<%= token %>" data-busy>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <a class="btn btn-line" href="/netbanking/deposits/new"><%- ic('chevron-left', 'ic-sm') %> Edit</a>
+      <button class="btn btn-gold" type="submit">Open deposit</button>
+    </form>
+  </section>
+</div>
+<%- include('partials/bottom') %>

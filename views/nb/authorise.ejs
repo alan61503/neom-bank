@@ -1,0 +1,35 @@
+<%- include('partials/top') %>
+<div class="pagehead"><div><h1>Authorise</h1><p>Enter the code from your authenticator app.</p></div></div>
+<% if (typeof contact !== 'undefined' && contact) { %>
+<%- include('partials/steps', { step: 1, stepNames: ['Details', 'Authorise', 'Done'] }) %>
+<% } else { %>
+<%- include('partials/steps', { step: 2 }) %>
+<% } %>
+<div class="narrow">
+  <section class="card">
+    <div class="card-body">
+      <% if (typeof contact !== 'undefined' && contact) { %>
+      <div class="review-amt"><span>Update contact details</span><b class="sm-b">Changes to</b></div>
+      <dl class="kv"><% if (pend.mobile) { %><dt>New mobile</dt><dd>+91 <%= pend.mobile.slice(0, 2) %>XXXXX<%= pend.mobile.slice(-3) %></dd><% } %><% if (pend.email) { %><dt>New email</dt><dd><%= pend.email.slice(0, 2) %>***@<%= pend.email.split('@')[1] %></dd><% } %></dl>
+      <% } else { %>
+      <div class="auth-sum">
+        <span class="li"><%- ic('transfer') %></span>
+        <div class="grow"><b><%= inr(amount) %></b><span><%= kindLabel %> to <%= payeeName %></span></div>
+        <a class="small" href="/netbanking/review/<%= token %>">Details</a>
+      </div>
+      <% } %>
+      <% if (error) { %><div class="alert alert-err sp-top-16" role="alert"><%- ic('alert') %><div><%= error %></div></div><% } %>
+      <form method="post" action="/netbanking/authorise/<%= token %>" class="stack sp-24" autocomplete="off" data-busy>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label for="code">Authenticator code</label>
+          <input class="input otp-input" id="code" name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required autofocus>
+          <span class="timer" data-totp-timer><svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="#E2E8F0" stroke-width="3"/><circle class="ring-fg" cx="10" cy="10" r="8" fill="none" stroke="#C9A227" stroke-width="3" stroke-dasharray="50.3" stroke-dashoffset="0" transform="rotate(-90 10 10)"/></svg><span>New code in <b data-left>30</b> s · a code used for login can’t be reused</span></span>
+        </div>
+        <button class="btn btn-gold btn-lg btn-block" type="submit"><%- ic('lock') %> <%= typeof contact !== 'undefined' && contact ? 'Authorise change' : 'Pay ' + inr(amount) %></button>
+      </form>
+    </div>
+  </section>
+  <p class="tiny muted center sp-top-16">Neom Bank staff will never ask you for this code.</p>
+</div>
+<%- include('partials/bottom') %>

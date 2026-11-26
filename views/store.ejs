@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<div class="page-head"><div><div class="eyebrow">AppSec test range · uat.neombank.in</div><h1>NetBanking pre-release build</h1>
+  <p class="lead">The customer-facing screens of the build under test. Build <b><%= build %></b> · WAF <b><%= waf ? 'on' : 'off' %></b>.</p></div>
+  <a class="btn" href="/staff/lab/sqli">&larr; Red vs blue console</a></div>
+<div class="store">
+  <div class="store-top"><img src="/img/bank/logo-light.svg" alt="Neom Bank" width="130" height="27"><span>NetBanking · release candidate</span><span class="vuln"><%= build === 'vulnerable' ? 'BUILD UNDER TEST: VULNERABLE' : 'BUILD UNDER TEST: PATCHED' %></span></div>
+  <div class="store-body">
+    <div class="grid g3">
+      <form method="get" action="/staff/store"><label for="q">Find a branch or ATM</label><input id="q" name="q" value="<%= q %>" maxlength="200" class="mono" placeholder="city or branch name"><input type="hidden" name="as" value="<%= as %>"><button class="btn btn-sm btn-navy mt" type="submit">Search</button></form>
+      <form method="get" action="/staff/store"><label for="code">Transaction status</label><input id="code" name="code" value="<%= code %>" maxlength="200" class="mono" placeholder="NBTXN-1001"><input type="hidden" name="as" value="<%= as %>"><button class="btn btn-sm btn-navy mt" type="submit">Check status</button></form>
+      <form method="post" action="/staff/store/login"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="as" value="<%= as %>"><label for="su">NetBanking sign-in</label><input id="su" name="username" maxlength="200" class="mono" placeholder="customer ID"><input name="password" type="password" maxlength="100" placeholder="password" class="mt"><button class="btn btn-sm btn-navy mt" type="submit">Sign in</button></form>
+    </div>
+    <p class="small muted mt">Requests sent as: <a href="/staff/store?as=<%= as === 'attacker' ? 'customer' : 'attacker' %>"><%= as === 'attacker' ? 'attacker 192.0.2.45 (switch to customer)' : 'customer 192.0.2.10 (switch to attacker)' %></a></p>
+    <% if (result) { %>
+      <div class="outcome <%= result.leaked ? 'o-red' : (result.blockedBy ? 'o-blue' : 'o-ok') %>"><span class="big"><%= result.leaked ? 'DATA LEAKED' : (result.blockedBy ? 'BLOCKED' : 'OK') %></span><span class="small"><%= result.blockedBy === 'waf' ? '403 Forbidden (WAF)' : result.blockedBy === 'firewall' ? 'Connection dropped (firewall)' : result.endpoint %></span></div>
+      <div class="layers"><% result.layers.forEach(function (l) { %><div class="layer s-<%= l.state %>"><b><%= l.layer %>: <%= l.state %></b><%= l.why %></div><% }); %></div>
+      <% if (result.sql) { %><details class="more"><summary>SQL executed</summary><div class="codebox"><%= result.sql %></div></details><% } %>
+      <% if (result.error) { %><div class="notice n-err"><%= result.error %></div><% } %>
+      <% if (result.loggedIn) { %><div class="<%= result.bypass ? 'leak' : 'notice n-ok' %>">Welcome, <b><%= result.loggedIn.username %></b> (<%= result.loggedIn.role %>)<%= result.bypass ? ' — signed in without the password' : '' %></div><% } %>
+      <% if (result.rows.length) { %><div class="table-wrap <%= result.leaked ? 'leak' : '' %>"><table class="tbl compact"><tbody><% result.rows.forEach(function (r) { %><tr><% Object.keys(r).forEach(function (k) { %><td class="small"><%= r[k] %></td><% }); %></tr><% }); %></tbody></table></div><% } else if (!result.blockedBy && !result.error && !result.loggedIn) { %><div class="empty">No results.</div><% } %>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>

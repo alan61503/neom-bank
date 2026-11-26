@@ -1,0 +1,28 @@
+{
+  "name": "neom-bank-portal",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Neom Bank: public website, customer net banking and the staff Security Operations portal (/staff) — System Security (IT845E02) CIA-3.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "certs": "node scripts/make-certs.js",
+    "seed": "node scripts/seed.js",
+    "start": "node server.js",
+    "test": "node --test --test-timeout=60000 \"test/*.test.js\"",
+    "demo:bruteforce": "node scripts/demo-bruteforce.js",
+    "demo:sqli": "node scripts/demo-sqli.js",
+    "totp": "node scripts/totp.js",
+    "mfa-reset": "node scripts/mfa-reset.js",
+    "nb:otp": "node scripts/nb-otp.js"
+  },
+  "dependencies": {
+    "ejs": "3.1.10",
+    "express": "4.22.3",
+    "express-session": "1.19.0",
+    "helmet": "8.0.0",
+    "qrcode": "1.5.4"
+  }
+}

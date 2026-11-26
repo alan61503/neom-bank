@@ -1,0 +1,29 @@
+<%- include('partials/top') %>
+<div class="pagehead"><div><h1>Bill payments</h1></div><a class="btn btn-gold" href="/netbanking/bills/new"><%- ic('plus') %> Add biller</a></div>
+<section class="card">
+  <div class="card-head"><h3>Your billers</h3><span class="small muted"><%= rows.filter(function (b) { return b.due_paise > 0; }).length %> due</span></div>
+  <% if (!rows.length) { %>
+  <div class="empty"><%- ic('bill') %><h3>No billers yet</h3><p>Add electricity, mobile, broadband or a credit card.</p></div>
+  <% } else { rows.forEach(function (b) { %>
+  <div class="lrow">
+    <span class="li"><%- ic(BILL_ICON[b.category] || 'bill') %></span>
+    <div class="lt"><b><%= b.nickname %></b><span><%= b.provider %> · <%= b.consumer_mask %></span></div>
+    <div class="la">
+      <% if (b.due_paise > 0) { %>
+      <div class="right"><b class="num"><%= inr(b.due_paise) %></b><div class="tiny muted"><%= b.due_date ? 'Due ' + fmtDate(b.due_date) : '' %></div></div>
+      <a class="btn btn-gold btn-sm" href="/netbanking/bills/<%= b.id %>/pay">Pay</a>
+      <% } else { %><span class="chip chip-ok">Paid</span><a class="btn btn-line btn-sm" href="/netbanking/bills/<%= b.id %>/pay">Pay</a><% } %>
+      <form method="post" action="/netbanking/bills/<%= b.id %>/delete" data-confirm="Remove <%= b.nickname %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-ghost btn-sm" type="submit" aria-label="Remove <%= b.nickname %>"><%- ic('trash', 'ic-sm') %></button></form>
+    </div>
+  </div>
+  <% }); } %>
+</section>
+<% if (paid.length) { %>
+<section class="card sp-top-16">
+  <div class="card-head"><h3>Recently paid</h3></div>
+  <% paid.forEach(function (p) { %>
+  <a class="lrow plain" href="/netbanking/receipt/<%= p.ref %>"><span class="li"><%- ic('check') %></span><div class="lt"><b><%= p.payee_name %></b><span><%= fmtDateTime(p.created_at) %> · <%= p.ref %></span></div><div class="la"><b class="num"><%= inr(p.amount_paise) %></b></div></a>
+  <% }) %>
+</section>
+<% } %>
+<%- include('partials/bottom') %>

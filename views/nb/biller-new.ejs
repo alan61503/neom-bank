@@ -1,0 +1,27 @@
+<%- include('partials/top') %>
+<a class="back" href="/netbanking/bills"><%- ic('chevron-left') %> Bill payments</a>
+<div class="pagehead"><div><h1>Add biller</h1></div></div>
+<nav class="type-pick type-pick-5" aria-label="Category">
+  <% Object.keys(BILLERS).forEach(function (cat) { %>
+  <a href="/netbanking/bills/new?category=<%= encodeURIComponent(cat) %>" class="<%= form.category === cat ? 'on' : '' %>"><span class="tp-i"><%- ic({ Electricity: 'zap', 'Mobile postpaid': 'mobile', Broadband: 'wifi', 'Piped gas': 'home', 'Credit card': 'card' }[cat]) %></span><b><%= cat %></b></a>
+  <% }) %>
+</nav>
+<% const cat = BILLERS[form.category] || BILLERS.Electricity; %>
+<form class="card narrow sp-top-16" method="post" action="/netbanking/bills" novalidate autocomplete="off" data-busy>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="category" value="<%= form.category %>">
+  <div class="card-body stack">
+    <% if (typeof error !== 'undefined' && error) { %><div class="alert alert-err" role="alert"><%- ic('alert') %><div><%= error %></div></div><% } %>
+    <div class="field"><label for="provider">Biller</label>
+      <select class="select <%= errors.provider ? 'is-invalid' : '' %>" id="provider" name="provider"><% cat.providers.forEach(function (p) { %><option <%= form.provider === p ? 'selected' : '' %>><%= p %></option><% }) %></select>
+      <% if (errors.provider) { %><span class="err"><%= errors.provider %></span><% } %></div>
+    <div class="field"><label for="consumer"><%= cat.label %></label>
+      <input class="input num <%= errors.consumer ? 'is-invalid' : '' %>" id="consumer" name="consumer" maxlength="20" value="<%= form.consumer || '' %>">
+      <% if (errors.consumer) { %><span class="err"><%= errors.consumer %></span><% } else { %><span class="hint"><%= cat.hint %></span><% } %></div>
+    <div class="field"><label for="nickname">Nickname</label>
+      <input class="input <%= errors.nickname ? 'is-invalid' : '' %>" id="nickname" name="nickname" maxlength="30" value="<%= form.nickname || '' %>" placeholder="e.g. Home electricity">
+      <% if (errors.nickname) { %><span class="err"><%= errors.nickname %></span><% } %></div>
+  </div>
+  <div class="card-foot row-between"><span class="small muted">We fetch the latest bill automatically</span><button class="btn btn-gold" type="submit">Add biller</button></div>
+</form>
+<%- include('partials/bottom') %>

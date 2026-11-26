@@ -1,0 +1,119 @@
+<%- include('partials/header') %>
+<link rel="stylesheet" href="/css/phish.css">
+<%
+  var last = campaigns[0] || null;
+  function w(v, of) { return of ? Math.round((v / of) * 100) : 0; }
+  function fstate(n, bad) { return n ? (bad ? 'f-hit' : 'f-ok') : ''; }
+%>
+<div class="page-head"><div><div class="eyebrow">Email security · red team vs blue team</div><h1>Phishing attack on staff</h1>
+  <p class="lead">Red team sends a lure; the email gateway and staff decide what happens.</p></div>
+  <div class="btn-row"><a class="btn" href="/staff/phish/mailbox"><svg class="ic"><use href="/img/icons.svg#inbox"></use></svg>Victim mailbox</a><a class="btn" href="/staff/attack">Scoreboard</a></div></div>
+<%- include('partials/demo', { section: '§4.1 Email security & phishing prevention; §3.7 SIEM triage; risk R1 (Critical)', what: 'The same lure with defences OFF (lands in the inbox, credentials typed) and ON (rejected by DMARC or quarantined; banners and URL protection if released). Funnel = the awareness KPI.', rubric: RUBRIC.email }) %>
+
+<div class="phish-mailbar <%= mail.configured ? '' : 'off' %>">
+  <span class="pm-ic"><svg class="ic"><use href="/img/icons.svg#mail"></use></svg></span>
+  <span class="pm-main">
+    <% if (mail.configured) { %>
+      <span class="pm-title">Real email delivery is ON</span>
+      <span class="pm-sub">A delivered lure is also sent as a genuine email to <code><%= mail.to %></code> (the only allowed recipient). The gateway decides: a message it rejects or quarantines is never emailed.</span>
+    <% } else { %>
+      <span class="pm-title">Using the in-app mailbox</span>
+      <span class="pm-sub">Nothing leaves this machine. Set the <code>NEOM_SMTP_*</code> and <code>NEOM_PHISH_TO</code> environment variables to also deliver a delivered lure to your own inbox.</span>
+    <% } %>
+  </span>
+  <span class="pm-pill <%= mail.configured ? 'live' : 'sim' %>"><%= mail.configured ? 'live SMTP' : 'in-app' %></span>
+</div>
+<% if (mail.configured && lastMail) { %>
+  <% if (lastMail.ok) { %>
+    <div class="phish-sent"><span class="ps-ic"><svg class="ic"><use href="/img/icons.svg#mail"></use></svg></span>
+      <span class="ps-body"><b>Email sent to <%= lastMail.to %></b><span class="ps-id">message-id <%= lastMail.messageId %></span></span></div>
+  <% } else if (lastMail.skipped) { %>
+    <div class="phish-sent skip"><span class="ps-ic"><svg class="ic"><use href="/img/icons.svg#shield"></use></svg></span>
+      <span class="ps-body"><b>No email sent — gateway <%= lastMail.decision %></b><span>The blue-team controls stopped the last lure, so nothing reached <%= lastMail.to %>. Turn defences OFF to watch it arrive.</span></span></div>
+  <% } else { %>
+    <div class="phish-sent fail"><span class="ps-ic"><svg class="ic"><use href="/img/icons.svg#alarm"></use></svg></span>
+      <span class="ps-body"><b>Email NOT sent</b><span class="ps-id"><%= lastMail.error %></span></span></div>
+  <% } %>
+<% } %>
+
+<% if (last) { %>
+<div class="card" data-funnel-url="/staff/api/phish/campaign/<%= last.id %>">
+  <div class="card-head"><h2>Latest campaign · #<%= last.id %> <span class="small muted"><%= last.name %></span></h2>
+    <span class="badge <%= last.decision === 'delivered' ? 'b-critical' : 'b-ok' %>">gateway: <%= last.decision %></span></div>
+  <div class="flowline">
+    <div class="fstep f-hit"><svg class="ic"><use href="/img/icons.svg#target"></use></svg>Sent<b data-k="f.sent"><%= last.f.sent %></b></div><span class="farrow"></span>
+    <div class="fstep <%= last.decision === 'delivered' ? 'f-hit' : 'f-stop' %>"><svg class="ic"><use href="/img/icons.svg#shield"></use></svg>Gateway<b><%= last.decision %></b></div><span class="farrow"></span>
+    <div class="fstep <%= fstate(last.f.delivered, true) %>"><svg class="ic"><use href="/img/icons.svg#inbox"></use></svg>Inbox<b data-k="f.delivered"><%= last.f.delivered %></b></div><span class="farrow"></span>
+    <div class="fstep <%= fstate(last.f.opened, true) %>"><svg class="ic"><use href="/img/icons.svg#eye"></use></svg>Opened<b data-k="f.opened"><%= last.f.opened %></b></div><span class="farrow"></span>
+    <div class="fstep <%= fstate(last.f.clicked, true) %>"><svg class="ic"><use href="/img/icons.svg#link"></use></svg>Clicked<b data-k="f.clicked"><%= last.f.clicked %></b></div><span class="farrow"></span>
+    <div class="fstep <%= fstate(last.f.submitted, true) %>"><svg class="ic"><use href="/img/icons.svg#key"></use></svg>Password typed<b data-k="f.submitted"><%= last.f.submitted %></b></div><span class="farrow"></span>
+    <div class="fstep <%= fstate(last.f.reported, false) %>"><svg class="ic"><use href="/img/icons.svg#flag"></use></svg>Reported<b data-k="f.reported"><%= last.f.reported %></b></div>
+  </div>
+  <div class="fbars mt">
+    <% [['Delivered', 'delivered', 'w-red'], ['Quarantined', 'quarantined', 'w-blue'], ['Rejected', 'rejected', 'w-blue'], ['Opened', 'opened', 'w-gold'], ['Clicked', 'clicked', 'w-red'], ['Typed password', 'submitted', 'w-red'], ['Reported', 'reported', 'w-ok']].forEach(function (b) { %>
+      <div class="fbar"><span class="lbl"><%= b[0] %></span><span class="track"><span class="fill <%= b[2] %>" data-fk="f.<%= b[1] %>" data-w="<%= w(last.f[b[1]], last.f.sent) %>"></span></span><span class="val" data-k="f.<%= b[1] %>"><%= last.f[b[1]] %></span></div>
+    <% }); %>
+  </div>
+  <div class="btn-row mt"><a class="btn btn-sm" href="/staff/phish/campaign/<%= last.id %>">Campaign dashboard</a><span class="small muted">updates live as staff open, click and report</span></div>
+</div>
+<% } %>
+
+<% var lastOff = campaigns.find(function (c) { return !c.controls_on; }); var lastOn = campaigns.find(function (c) { return c.controls_on; }); %>
+<% if (lastOff && lastOn) { %>
+<div class="card mt"><div class="card-head"><h2>Same lure, defences OFF vs ON</h2><span class="small muted">solid: defences OFF (#<%= lastOff.id %>) · faded: defences ON (#<%= lastOn.id %>)</span></div>
+  <%- svg.beforeAfter([['Delivered', 'delivered', 'c-red'], ['Opened', 'opened', 'c-gold'], ['Clicked', 'clicked', 'c-red'], ['Typed password', 'submitted', 'c-red'], ['Stopped at gateway', 'stopped', 'c-blue'], ['Reported', 'reported', 'c-ok']].map(function (g) {
+    var off = g[1] === 'stopped' ? lastOff.f.quarantined + lastOff.f.rejected : lastOff.f[g[1]];
+    var on = g[1] === 'stopped' ? lastOn.f.quarantined + lastOn.f.rejected : lastOn.f[g[1]];
+    return { label: g[0], a: off, b: on, cls: g[2] }; }), { width: 1100, height: 200, aLabel: 'Defences OFF', bLabel: 'Defences ON' }) %>
+</div>
+<% } %>
+
+<div class="rvb mt">
+  <section class="side-red"><div class="side-head"><h2><svg class="ic"><use href="/img/icons.svg#target"></use></svg>Red team: send a lure</h2><span class="tag">attacker</span></div>
+    <div class="side-body">
+    <% if (can('phish.run')) { %>
+    <form method="post" action="/staff/phish/send">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="toolform">
+        <div class="field-full"><label for="tpl">Lure</label><select id="tpl" name="template"><% Object.keys(templates).forEach(function (k) { %><option value="<%= k %>"><%= templates[k].label %> — “<%= templates[k].subject %>”</option><% }); %></select></div>
+        <div class="field-full"><label for="dom">Sender domain</label><select id="dom" name="domain"><% Object.keys(domains).forEach(function (k) { %><option value="<%= k %>"><%= domains[k].label %></option><% }); %></select></div>
+      </div>
+      <details class="more"><summary>Display name, subject and targets</summary>
+        <div class="toolform mt">
+          <div><label for="fn">Display name</label><input id="fn" name="from_name" maxlength="60" placeholder="template default"></div>
+          <div><label for="sj">Subject</label><input id="sj" name="subject" maxlength="120" placeholder="template default"></div>
+        </div>
+        <div class="grid g2 mt"><% employees.forEach(function (e) { %><label class="check"><input type="checkbox" name="targets" value="<%= e.id %>" checked> <%= e.name %> <span class="small muted"><%= e.department %></span></label><% }); %></div>
+      </details>
+      <div class="btn-row mt"><button class="btn btn-danger big-btn" type="submit"><svg class="ic"><use href="/img/icons.svg#play"></use></svg>Run attack: send to <%= employees.length %> staff</button></div>
+    </form>
+    <% } else { %><div class="empty">Sign in as a security administrator to run the campaign. Anyone can open the <a href="/staff/phish/mailbox">staff mailbox</a>.</div><% } %>
+    </div></section>
+
+  <section class="side-blue"><div class="side-head"><h2><svg class="ic"><use href="/img/icons.svg#shield"></use></svg>Blue team: email defences</h2>
+      <form method="post" action="/staff/phish/controls" class="switch" aria-label="Email defences">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" name="state" value="off" class="<%= !controls ? 'on-red' : '' %>" <%= can('phish.run') ? '' : 'disabled' %>>OFF</button>
+        <button type="submit" name="state" value="on" class="<%= controls ? 'on-blue' : '' %>" <%= can('phish.run') ? '' : 'disabled' %>>ON</button>
+      </form></div>
+    <div class="side-body">
+      <div class="defence-list">
+        <% [['mail', 'DMARC p=reject', 'exact spoof of neombank.in refused at SMTP'], ['search', 'Gateway phishing score', 'look-alike, punycode, link mismatch: quarantine at 60+'], ['alarm', 'Warning banners', 'external sender and look-alike warnings'], ['link', 'URL check at click time', 'rewritten links blocked if risky'], ['flag', 'Report phish button', 'SOC alert, then purge from every mailbox']].forEach(function (d, k) { var on = controls || k === 4; %>
+          <div class="defence <%= on ? 'on' : 'off' %>"><svg class="ic"><use href="/img/icons.svg#<%= d[0] %>"></use></svg><div><b><%= d[1] %></b><span><%= d[2] %></span></div><span class="state <%= on ? 'on' : 'off' %>"><%= on ? 'ON' : 'OFF' %></span></div>
+        <% }); %>
+      </div>
+      <div class="phish-mfa"><svg class="ic"><use href="/img/icons.svg#key"></use></svg><span><b>MFA is the backstop:</b> even if a password is typed on the fake page, sign-in still needs the authenticator code — a stolen password alone cannot get in.</span></div>
+      <div class="btn-row mt"><a class="btn btn-blue" href="/staff/soc">SOC alerts</a><a class="btn" href="/staff/attack">Red vs Blue scoreboard</a></div>
+    </div></section>
+</div>
+
+<div class="card mt"><div class="card-head"><h2>Campaigns</h2><span class="small muted">sent → delivered → opened → clicked → typed · reported</span></div>
+  <% if (!campaigns.length) { %><div class="empty">No campaigns yet. Turn defences OFF, send a lure, then turn them ON and send it again.</div><% } else { %>
+  <div class="table-wrap"><table class="tbl compact"><thead><tr><th>#</th><th>Campaign</th><th>Defences</th><th>Gateway</th><th>Score</th><th>Sent</th><th>Delivered</th><th>Opened</th><th>Clicked</th><th>Typed</th><th>Reported</th><th></th></tr></thead><tbody>
+    <% campaigns.forEach(function (c) { %><tr><td><b><%= c.id %></b></td><td class="small"><%= c.name %><div class="muted"><%= ago(c.created_at) %></div></td>
+      <td><span class="badge <%= c.controls_on ? 'b-blue' : 'b-red' %>"><%= c.controls_on ? 'ON' : 'OFF' %></span></td>
+      <td><span class="badge <%= c.decision === 'delivered' ? 'b-critical' : 'b-ok' %>"><%= c.decision %></span></td><td><%= c.score %></td>
+      <td><%= c.f.sent %></td><td><%= c.f.delivered %></td><td><%= c.f.opened %></td><td><%= c.f.clicked %></td><td class="<%= c.f.submitted ? 'warn' : '' %>"><%= c.f.submitted %></td><td class="<%= c.f.reported ? 'ok' : '' %>"><%= c.f.reported %></td>
+      <td><a class="btn btn-sm" href="/staff/phish/campaign/<%= c.id %>">Open</a></td></tr><% }); %></tbody></table></div><% } %>
+</div>
+<%- include('partials/footer', { scripts: ['attack'] }) %>

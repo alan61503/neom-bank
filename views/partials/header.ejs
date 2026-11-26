@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Neom Bank Security Operations</title>
+  <meta name="csrf-token" content="<%= csrfToken %>">
+  <% if (can('soc.respond')) { %><meta name="can-respond" content="1"><% } %>
+  <link rel="icon" href="/img/bank/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body class="staff-portal">
+<%
+  var best = '';
+  nav.forEach(function (g) { g.items.forEach(function (it) {
+    var p = it[0];
+    if ((path === p || (p !== '/staff' && path.indexOf(p + '/') === 0)) && p.length > best.length) best = p;
+  }); });
+  var initials = user ? user.display_name.split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase() : '?';
+%>
+<div class="shell">
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="brand" href="/staff">
+      <img src="/img/bank/logo-light.svg" alt="Neom Bank" width="150" height="31">
+      <span class="brand-sub">Security Operations</span>
+    </a>
+    <nav class="nav">
+      <% nav.forEach(function (g) { %>
+        <div class="nav-group">
+          <div class="nav-title"><%= g.group %></div>
+          <% g.items.forEach(function (it) { %>
+            <a href="<%= it[0] %>" class="<%= best === it[0] ? 'active' : '' %>"><svg class="ic"><use href="/img/icons.svg#<%= it[2] %>"></use></svg><%= it[1] %></a>
+          <% }); %>
+        </div>
+      <% }); %>
+    </nav>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu"><svg class="ic"><use href="/img/icons.svg#menu"></use></svg></button>
+      <div class="crumb">Security Operations <span class="muted">/</span> <b><%= title %></b></div>
+      <div class="spacer"></div>
+      <button class="btn btn-sm btn-ghost" id="presenter-toggle" type="button" aria-pressed="false" title="Notes for this screen"><svg class="ic"><use href="/img/icons.svg#flag"></use></svg>Notes</button>
+      <% if (user) { %>
+        <span class="user-chip" title="<%= ROLE_LABELS[user.role] %>"><span class="avatar role-<%= user.role %>"><%= initials %></span><span><b><%= user.username %></b> · <%= ROLE_LABELS[user.role] %></span></span>
+        <form method="post" action="/staff/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm" type="submit"><svg class="ic"><use href="/img/icons.svg#logout"></use></svg>Sign out</button></form>
+      <% } else { %>
+        <span class="user-chip"><span class="avatar role-anon">?</span><span>Not signed in · read-only</span></span>
+        <a class="btn btn-sm btn-primary" href="/staff/login">Sign in</a>
+      <% } %>
+    </header>
+    <main class="content" id="content">

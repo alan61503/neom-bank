@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<div class="page-head"><div><div class="eyebrow">Security admin only</div><h1>DB inspector</h1>
+  <p class="lead">Live rows in <code><%= dbPath.split(/[\\/]/).pop() %></code>. Green: new · yellow: changed since last view.</p></div></div>
+<div class="chips mb"><% counts.forEach(function (c) { %><a class="chip <%= c.t === table ? 'on' : '' %>" href="/staff/admin/db?table=<%= c.t %>"><%= c.label %> · <%= c.n %></a><% }); %></div>
+<div class="card"><div class="card-head"><h2><%= meta.label %> <span class="small muted mono">(<%= table %>, showing <%= view.length %>)</span></h2><a class="btn btn-sm" href="/staff/admin/db?table=<%= table %>">Reload</a></div>
+  <% if (meta.note) { %><p class="small"><%= meta.note %></p><% } %>
+  <% if (firstLook) { %><div class="notice n-info">Snapshot taken. Reload after an action to see what changed.</div>
+  <% } else if (changed || removed) { %><div class="notice n-err"><%= changed %> row(s) new or changed<%= removed ? ', ' + removed + ' removed' : '' %> since you last looked.</div>
+  <% } else { %><div class="notice n-ok">Nothing changed since you last looked.</div><% } %>
+  <div class="table-wrap"><table class="tbl dbt"><thead><tr><% cols.forEach(function (c) { %><th><%= c %></th><% }); %></tr></thead><tbody>
+    <% view.forEach(function (r) { %><tr class="<%= r.isNew ? 'row-new' : r.isChanged ? 'row-chg' : '' %>"><% r.cells.forEach(function (v) { %><td title="<%= v %>"><%= v.length > 64 ? v.slice(0, 64) + '…' : v %></td><% }); %></tr><% }); %>
+    <% if (!view.length) { %><tr><td colspan="<%= cols.length %>" class="empty">Empty table.</td></tr><% } %></tbody></table></div></div>
+<%- include('partials/footer') %>

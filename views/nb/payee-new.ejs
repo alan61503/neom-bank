@@ -1,0 +1,33 @@
+<%- include('partials/top') %>
+<a class="back" href="/netbanking/payees"><%- ic('chevron-left') %> Payees</a>
+<div class="pagehead"><div><h1>Add payee</h1></div></div>
+<%- include('partials/steps', { step: 0, stepNames: ['Payee details', 'Activate with code', 'Ready to pay'] }) %>
+<div class="flow">
+  <form class="card" method="post" action="/netbanking/payees" novalidate autocomplete="off" data-busy>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="card-body stack">
+      <% if (typeof error !== 'undefined' && error) { %><div class="alert alert-err" role="alert"><%- ic('alert') %><div><%= error %></div></div><% } %>
+      <div class="field">
+        <span class="label">Payee’s bank</span>
+        <div class="seg" data-kind-switch>
+          <label><input type="radio" name="kind" value="NEOM" <%= form.kind !== 'OTHER' ? 'checked' : '' %>><span>Neom Bank account</span></label>
+          <label><input type="radio" name="kind" value="OTHER" <%= form.kind === 'OTHER' ? 'checked' : '' %>><span>Other bank</span></label>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="nickname">Nickname</label><input class="input <%= errors.nickname ? 'is-invalid' : '' %>" id="nickname" name="nickname" maxlength="30" value="<%= form.nickname || '' %>" placeholder="e.g. Landlord"><% if (errors.nickname) { %><span class="err"><%= errors.nickname %></span><% } %></div>
+        <div class="field"><label for="name">Name on the account</label><input class="input <%= errors.name ? 'is-invalid' : '' %>" id="name" name="name" maxlength="60" value="<%= form.name || '' %>"><% if (errors.name) { %><span class="err"><%= errors.name %></span><% } %></div>
+        <div class="field"><label for="account">Account number</label><input class="input num <%= errors.account ? 'is-invalid' : '' %>" id="account" name="account" inputmode="numeric" maxlength="18" value="<%= form.account || '' %>"><% if (errors.account) { %><span class="err"><%= errors.account %></span><% } %></div>
+        <div class="field"><label for="account2">Re-enter account number</label><input class="input num <%= errors.account2 ? 'is-invalid' : '' %>" id="account2" name="account2" inputmode="numeric" maxlength="18" value="<%= form.account2 || '' %>" data-nopaste><% if (errors.account2) { %><span class="err"><%= errors.account2 %></span><% } %></div>
+        <div class="field"><label for="ifsc">IFSC</label><input class="input num upper <%= errors.ifsc ? 'is-invalid' : '' %>" id="ifsc" name="ifsc" maxlength="11" value="<%= form.ifsc || (form.kind !== 'OTHER' ? 'NEOM0000' : '') %>" placeholder="ABCD0123456"><% if (errors.ifsc) { %><span class="err"><%= errors.ifsc %></span><% } else { %><span class="hint">11 characters; 5th is zero</span><% } %></div>
+        <div class="field <%= form.kind === 'OTHER' ? '' : 'hidden' %>" data-other-only><label for="bank">Bank name</label><input class="input <%= errors.bank ? 'is-invalid' : '' %>" id="bank" name="bank" maxlength="60" value="<%= form.bank || '' %>"><% if (errors.bank) { %><span class="err"><%= errors.bank %></span><% } %></div>
+      </div>
+    </div>
+    <div class="card-foot row-between"><span class="small muted"><%- ic('shield', 'ic-sm') %> Activation needs your authenticator code</span><button class="btn btn-gold" type="submit">Continue <%- ic('arrow-right') %></button></div>
+  </form>
+  <aside class="aside-card">
+    <h4><%- ic('clock', 'ic-sm') %> Cooling period</h4>
+    <p class="small muted">For <%= coolHours %> hours after activation, up to <b><%= inr(coolCap, { decimals: 0 }) %></b> can be sent to a new payee. This protects you if someone gains access to your login.</p>
+  </aside>
+</div>
+<%- include('partials/bottom') %>

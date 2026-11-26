@@ -1,0 +1,10 @@
+  </main>
+  <p class="auth-tag"><span class="auth-dot"></span>Customer? Use <a href="/netbanking">NetBanking</a> instead.</p>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite">
+  <% if (flash) { %><div class="toast t-<%= flash.type %>" role="status"><div><%= flash.msg %></div><button class="x" type="button" aria-label="Dismiss">&times;</button></div><% } %>
+</div>
+<script src="/js/app.js"></script>
+</body>
+</html>

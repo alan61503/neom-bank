@@ -1,0 +1,12 @@
+<div class="review-amt"><span><%= kindLabel %></span><b><%= inr(amount) %></b></div>
+<div class="fromto">
+  <div class="ft"><span>From</span><b><%= from.product %></b><small><%= maskAccount(from.number) %> · balance <%= inr(from.balance_paise) %></small></div>
+  <span class="arrow"><%- ic('arrow-right') %></span>
+  <div class="ft"><span>To</span><b><%= payeeName %></b><small><%= payeeDetail %></small></div>
+</div>
+<dl class="kv">
+  <dt>When</dt><dd><%= eta %></dd>
+  <% if (remarks) { %><dt>Remarks</dt><dd><%= remarks %></dd><% } %>
+  <dt>Charges</dt><dd>₹0.00</dd>
+  <dt>Balance after</dt><dd class="num"><%= inr(from.balance_paise - amount) %></dd>
+</dl>

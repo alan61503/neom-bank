@@ -1,0 +1,33 @@
+<%- include('partials/top') %>
+<div class="pagehead"><div><h1>Profile</h1></div><a class="btn btn-line" href="/netbanking/services/contact"><%- ic('user') %> Update contact details</a></div>
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><div class="row"><span class="avatar avatar-lg"><%= me.initials %></span><div><h3><%= c.name %></h3><span class="small muted"><%= c.segment %><%= c.senior ? ' · Senior citizen' : '' %></span></div></div></div>
+    <div class="card-body">
+      <dl class="kv">
+        <dt>Customer ID</dt><dd class="num"><%= c.id %></dd>
+        <dt>Mobile</dt><dd><%= pii.mobile %></dd>
+        <dt>Email</dt><dd><%= pii.email %></dd>
+        <dt>PAN</dt><dd><%= pii.pan %></dd>
+        <dt>Address</dt><dd><%= pii.address %></dd>
+        <dt>Home branch</dt><dd><%= branch ? branch.name : c.home_branch %></dd>
+        <dt>Customer since</dt><dd><%= fmtDate(c.created_at) %></dd>
+      </dl>
+      <p class="tiny muted sp-top-8"><%- ic('lock', 'ic-sm') %> Personal details are stored encrypted and shown masked.</p>
+    </div>
+  </section>
+  <form class="card" method="post" action="/netbanking/profile/alerts">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="card-head"><h3>Alerts</h3><span class="chip chip-plain">In-app notifications</span></div>
+    <div class="card-body">
+      <ul class="ctl-list">
+        <li><span class="ctl-i"><%- ic('rupee') %></span><div class="ctl-t"><b>Transactions above</b><span>Debits always alert; set a floor for credits</span></div><div class="ctl-lim prefix"><span>₹</span><input class="input num" name="txnAbove" inputmode="numeric" value="<%= (prefs.txnAbove || 0) / 100 %>" aria-label="Alert threshold"></div></li>
+        <li><span class="ctl-i"><%- ic('key') %></span><div class="ctl-t"><b>New login</b><span>Every successful login</span></div><label class="toggle"><input type="checkbox" name="login" value="1" <%= prefs.login !== false ? 'checked' : '' %> aria-label="New login alerts"><span></span></label></li>
+        <li><span class="ctl-i"><%- ic('users') %></span><div class="ctl-t"><b>Payee changes</b><span>Always on for security</span></div><label class="toggle"><input type="checkbox" checked disabled aria-label="Payee alerts (always on)"><span></span></label><input type="hidden" name="beneficiary" value="1"></li>
+        <li><span class="ctl-i"><%- ic('card') %></span><div class="ctl-t"><b>Card status</b><span>Block, unblock, lost</span></div><label class="toggle"><input type="checkbox" name="card" value="1" <%= prefs.card !== false ? 'checked' : '' %> aria-label="Card alerts"><span></span></label></li>
+      </ul>
+    </div>
+    <div class="card-foot right"><button class="btn btn-navy" type="submit">Save alerts</button></div>
+  </form>
+</div>
+<%- include('partials/bottom') %>

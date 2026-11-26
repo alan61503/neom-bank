@@ -1,0 +1,126 @@
+<%- include('partials/header') %>
+<%
+  function meter(n, max, cls) { var s = '<span class="meter ' + (cls || '') + '">'; for (var k = 1; k <= max; k++) s += '<i class="' + (k <= n ? 'on' : '') + '"></i>'; return s + '</span>'; }
+  function chain(r) { var s = '<div class="chain">'; r.red.path.forEach(function (p, k) { s += '<div class="stage"><b>Step ' + (k + 1) + '</b>' + svg.esc(p) + '</div><span class="arrow">&rarr;</span>'; }); return s + '<div class="stage crown"><b>Target</b>' + svg.esc(r.red.crown) + '</div></div>'; }
+  var bfly = povRisks.slice().sort(function (a, b) { return b.score - a.score; }).map(function (r) { return { id: r.id, ease: r.ease, score: r.score, rscore: r.rscore, href: '/staff/risks?pov=compare&id=' + r.id }; });
+  var critHigh = all.filter(function (r) { return r.band === 'Critical' || r.band === 'High'; }).length;
+  var critHighAfter = all.filter(function (r) { return r.rband === 'Critical' || r.rband === 'High'; }).length;
+%>
+<div class="page-head"><div><div class="eyebrow">Risk assessment</div><h1>Risk register: attacker and defender view</h1>
+  <p class="lead">Twelve bank risks scored likelihood × impact, and ranked by how easily an attacker gets in.</p></div>
+  <div class="seg-tabs" role="tablist">
+    <a href="/staff/risks?pov=blue" class="seg <%= pov === 'blue' ? 'on-blue' : '' %>">Blue team</a>
+    <a href="/staff/risks?pov=red" class="seg <%= pov === 'red' ? 'on-red' : '' %>">Red team</a>
+    <a href="/staff/risks?pov=compare<%= focus ? '&id=' + focus.id : '' %>" class="seg <%= pov === 'compare' ? 'on' : '' %>">Compare one risk</a>
+  </div></div>
+<%- include('partials/demo', { section: '§2.1 method, §2.2 register, §2.3 justification of priorities', what: 'L×I scoring with an interactive heat map, live re-scoring by the admin, and an attacker view that ranks the easiest way in and links each risk to its live demo.', rubric: RUBRIC.risk }) %>
+
+<div class="grid g4 mb">
+  <div class="card kpi"><span class="kpi-lbl">Risks tracked</span><span class="kpi-num"><%= all.length %></span><span class="kpi-sub">R1–R12</span></div>
+  <div class="card kpi k-crit"><span class="kpi-lbl">Critical + High today</span><span class="kpi-num"><%= critHigh %></span><span class="kpi-sub">after controls: <%= critHighAfter %></span></div>
+  <div class="card kpi k-info"><span class="kpi-lbl">Total exposure</span><span class="kpi-num"><%= total %> &rarr; <%= residual %></span><span class="kpi-sub">−<%= Math.round((1 - residual / total) * 100) %>% with planned controls</span></div>
+  <div class="card kpi k-gold"><span class="kpi-lbl">Easiest way in</span><span class="kpi-num"><%= easiest[0].id %></span><span class="kpi-sub"><%= easiest[0].red.entry %></span></div>
+</div>
+
+<% if (pov === 'blue' || pov === 'red') { %>
+<div class="grid g2">
+  <div class="card <%= pov === 'blue' ? 'blue' : '' %>"><div class="card-head"><h2>Heat map · <%= view === 'residual' ? 'after controls' : 'today' %></h2>
+    <div class="seg-tabs"><a class="seg <%= view === 'inherent' ? 'on' : '' %>" href="/staff/risks?pov=<%= pov %>">Today</a><a class="seg <%= view === 'residual' ? 'on' : '' %>" href="/staff/risks?pov=<%= pov %>&view=residual">After controls</a></div></div>
+    <table class="heatmap"><thead><tr><th>L \ I</th><% for (var i = 1; i <= 5; i++) { %><th><%= i %></th><% } %></tr></thead><tbody>
+      <% for (var l = 5; l >= 1; l--) { %><tr><th><%= l %></th>
+        <% for (var i2 = 1; i2 <= 5; i2++) { var sc = l * i2; var ids = grid[l + '_' + i2] || []; var sel = filter && filter.l === l && filter.i === i2; %>
+          <td class="band-<%= band(sc).toLowerCase() %><%= sel ? ' cell-selected' : '' %>"><a href="/staff/risks?pov=<%= pov %>&l=<%= l %>&i=<%= i2 %><%= view === 'residual' ? '&view=residual' : '' %>" aria-label="L<%= l %> I<%= i2 %>"><span class="cell-score"><%= sc %></span><span class="cell-ids"><%= ids.join(' ') %></span></a></td>
+        <% } %></tr><% } %></tbody></table>
+    <p class="small mt mb0"><span class="pill band-critical">Critical 20–25</span> <span class="pill band-high">High 10–16</span> <span class="pill band-medium">Medium 5–9</span> <span class="pill band-low">Low 1–4</span>
+      <% if (filter) { %> · <a href="/staff/risks?pov=<%= pov %><%= view === 'residual' ? '&view=residual' : '' %>">clear L<%= filter.l %>×I<%= filter.i %></a><% } %></p></div>
+  <div class="card"><div class="card-head"><h2>Red team vs blue team, per risk</h2><span class="small muted">click a risk ID to compare</span></div>
+    <%- svg.butterfly(bfly) %>
+    <div class="legend row small mt"><span class="c-red">attack ease (0–9)</span><span class="c-blue">risk score today (faded) and after controls (solid), out of 25</span></div></div>
+</div>
+<% } %>
+
+<% if (pov === 'blue') { %>
+<div class="grid g-side mt">
+  <div class="card blue"><div class="card-head"><h2>Defender register <% if (filter) { %><span class="small muted">· L<%= filter.l %>×I<%= filter.i %></span><% } %></h2><span class="small muted">today → after controls</span></div>
+    <% if (!risks.length) { %><div class="empty">No risks in this cell.</div><% } %>
+    <div class="table-wrap"><table class="tbl compact"><thead><tr><th>ID</th><th>Threat</th><th>Asset value</th><th>Score</th><th>After</th><th>Treatment</th><th></th></tr></thead><tbody>
+      <% risks.forEach(function (r0) { var r = povRisks.find(function (x) { return x.id === r0.id; }); %><tr id="<%= r.id %>">
+        <td><a href="/staff/risks?pov=compare&id=<%= r.id %>"><b><%= r.id %></b></a></td><td class="small"><%= r.scenario %></td>
+        <td><span class="pill band-<%= r.assetValue.toLowerCase() %>"><%= r.assetValue %></span></td>
+        <td><span class="pill band-<%= r.band.toLowerCase() %>"><%= r.l %>×<%= r.i %>=<%= r.score %></span></td>
+        <td><span class="pill band-<%= r.rband.toLowerCase() %>"><%= r.rscore %></span></td>
+        <td class="small"><%= r.blue.treatment %><div class="muted"><%= r.owner %> · <%= r.status %></div></td>
+        <td><% if (can('risk.edit')) { %><a class="btn btn-sm" href="/staff/risks?edit=<%= r.id %>">Edit</a><% } %></td></tr><% }); %>
+    </tbody></table></div>
+    <details class="more"><summary>Existing controls, gaps and treating controls</summary>
+      <table class="tbl compact"><thead><tr><th>ID</th><th>Existing controls</th><th>Gap</th><th>Treating controls</th></tr></thead><tbody>
+        <% povRisks.forEach(function (r) { %><tr><td><b><%= r.id %></b></td><td class="small"><%= r.blue.existing %></td><td class="small muted"><%= r.vuln %></td><td class="small"><%= r.controls %></td></tr><% }); %>
+      </tbody></table></details></div>
+  <div class="card"><% if (edit && can('risk.edit')) { %>
+      <h2>Re-score <%= edit.id %></h2><p class="small muted"><%= edit.scenario %></p>
+      <form method="post" action="/staff/risks/<%= edit.id %>" data-rescore class="toolform">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div><label>Likelihood</label><select name="l"><% for (var a = 1; a <= 5; a++) { %><option <%= a === edit.l ? 'selected' : '' %>><%= a %></option><% } %></select></div>
+        <div><label>Impact</label><select name="i"><% for (var b = 1; b <= 5; b++) { %><option <%= b === edit.i ? 'selected' : '' %>><%= b %></option><% } %></select></div>
+        <div class="field-full"><span class="pill" data-score-out><%= edit.score %></span></div>
+        <div><label>Residual L</label><select name="rl"><% for (var c = 1; c <= 5; c++) { %><option <%= c === edit.rl ? 'selected' : '' %>><%= c %></option><% } %></select></div>
+        <div><label>Residual I</label><select name="ri"><% for (var d = 1; d <= 5; d++) { %><option <%= d === edit.ri ? 'selected' : '' %>><%= d %></option><% } %></select></div>
+        <div class="field-full"><span class="pill" data-rscore-out><%= edit.rscore %></span></div>
+        <div class="field-full"><label>Status</label><select name="status"><% ['Open', 'Treating', 'Accepted', 'Closed'].forEach(function (s) { %><option <%= s === edit.status ? 'selected' : '' %>><%= s %></option><% }); %></select></div>
+        <div class="field-full btn-row"><button class="btn btn-primary" type="submit">Save &amp; re-score</button><a class="btn btn-ghost" href="/staff/risks">Cancel</a></div>
+      </form>
+    <% } else { %>
+      <h2>Bands today vs after controls</h2>
+      <%- svg.beforeAfter(['Critical', 'High', 'Medium', 'Low'].map(function (b) { return { label: b, a: all.filter(function (r) { return r.band === b; }).length, b: all.filter(function (r) { return r.rband === b; }).length, cls: 'c-' + b.toLowerCase() }; })) %>
+      <p class="small muted"><%= can('risk.edit') ? 'Use Edit to re-score a risk live.' : 'Sign in as a security administrator to re-score.' %></p>
+    <% } %></div>
+</div>
+<% } %>
+
+<% if (pov === 'red') { %>
+<div class="grid g-side mt">
+  <div class="card red pov-red"><div class="card-head"><h2>Easiest way in</h2><span class="small muted">ease = 2 × exploitability − skill</span></div>
+    <div class="table-wrap"><table class="tbl compact"><thead><tr><th>#</th><th>Risk</th><th>Entry point</th><th>Exploitability</th><th>Skill</th><th>ATT&amp;CK</th><th></th></tr></thead><tbody>
+      <% easiest.forEach(function (r, k) { %><tr><td><b><%= k + 1 %></b></td><td><a href="/staff/risks?pov=compare&id=<%= r.id %>"><b><%= r.id %></b></a><div class="small muted"><%= r.red.actor %></div></td><td class="small"><%= r.red.entry %></td>
+        <td><%- meter(r.red.exploit, 5) %></td><td><span class="badge <%= r.red.skill === 'Low' ? 'b-critical' : r.red.skill === 'Medium' ? 'b-high' : 'b-low' %>"><%= r.red.skill %></span></td>
+        <td class="small mono"><%= r.red.mitre.map(function (m) { return m.split(' ')[0]; }).join(' ') %></td><td><a class="btn btn-sm btn-danger" href="<%= r.red.demo %>">Run</a></td></tr><% }); %>
+    </tbody></table></div></div>
+  <div class="card red"><h2>Attack path · <%= easiest[0].id %></h2><p class="small muted"><%= easiest[0].red.actor %></p>
+    <%- chain(easiest[0]) %>
+    <div class="chips mt"><% easiest[0].red.mitre.forEach(function (m) { %><span class="chip"><%= m %></span><% }); %></div>
+    <p class="mt"><a class="btn btn-danger" href="<%= easiest[0].red.demo %>"><svg class="ic"><use href="/img/icons.svg#play"></use></svg>Run: <%= easiest[0].red.demoLabel %></a></p></div>
+</div>
+<details class="card mt more"><summary>All twelve attack paths</summary>
+  <div class="stack mt"><% povRisks.forEach(function (r) { %><div><div class="btn-row"><b><%= r.id %></b><span class="small muted"><%= r.red.actor %> · entry: <%= r.red.entry %></span><a class="small" href="/staff/risks?pov=compare&id=<%= r.id %>">compare &rarr;</a></div><%- chain(r) %></div><% }); %></div></details>
+<% } %>
+
+<% if (pov === 'compare' && focus) { %>
+<div class="chips mb"><% povRisks.forEach(function (r) { %><a class="chip <%= r.id === focus.id ? 'on' : '' %>" href="/staff/risks?pov=compare&id=<%= r.id %>"><%= r.id %></a><% }); %></div>
+<h2><%= focus.id %> · <%= focus.scenario %></h2>
+<div class="rvb">
+  <section class="side-red"><div class="side-head"><h2><svg class="ic"><use href="/img/icons.svg#target"></use></svg>Red team — how I get in</h2><span class="badge">ease <%= focus.ease %>/9</span></div>
+    <div class="side-body">
+      <div class="grid g3">
+        <div class="kpi k-crit"><span class="kpi-lbl">Exploitability</span><span class="kpi-num"><%= focus.red.exploit %>/5</span><%- meter(focus.red.exploit, 5) %></div>
+        <div class="kpi"><span class="kpi-lbl">Skill needed</span><span class="kpi-num"><%= focus.red.skill %></span></div>
+        <div class="kpi"><span class="kpi-lbl">Effort</span><span class="kpi-num"><%= focus.red.effort %></span></div>
+      </div>
+      <p class="small mt"><b><%= focus.red.actor %></b> · entry: <%= focus.red.entry %></p>
+      <%- chain(focus) %>
+      <div class="chips mt"><% focus.red.mitre.forEach(function (m) { %><span class="chip"><%= m %></span><% }); %></div>
+      <p class="mt"><a class="btn btn-danger" href="<%= focus.red.demo %>"><svg class="ic"><use href="/img/icons.svg#play"></use></svg>Run attack: <%= focus.red.demoLabel %></a></p></div></section>
+  <section class="side-blue"><div class="side-head"><h2><svg class="ic"><use href="/img/icons.svg#shield"></use></svg>Blue team — what it costs us</h2><span class="badge"><%= focus.blue.treatment %></span></div>
+    <div class="side-body">
+      <div class="grid g3">
+        <div class="kpi k-crit"><span class="kpi-lbl">Today</span><span class="kpi-num"><%= focus.score %></span><span class="pill band-<%= focus.band.toLowerCase() %>"><%= focus.band %></span></div>
+        <div class="kpi k-ok"><span class="kpi-lbl">After controls</span><span class="kpi-num"><%= focus.rscore %></span><span class="pill band-<%= focus.rband.toLowerCase() %>"><%= focus.rband %></span></div>
+        <div class="kpi k-info"><span class="kpi-lbl">Reduction</span><span class="kpi-num">−<%= focus.score - focus.rscore %></span><span class="kpi-sub">points</span></div>
+      </div>
+      <%- svg.hbars([{ label: 'Likelihood', value: focus.l, max: 5, cls: 'c-blue', note: focus.l + ' → ' + focus.rl }, { label: 'Impact', value: focus.i, max: 5, cls: 'c-blue', note: focus.i + ' → ' + focus.ri }], { width: 420, labelW: 90 }) %>
+      <dl class="kv mt"><dt>Assets</dt><dd><% focus.assetList.forEach(function (a) { %><a href="/staff/org?asset=<%= a.id %>"><%= a.id %></a> <%= a.name %> <span class="pill band-<%= a.crit.toLowerCase() %>"><%= a.crit %></span><br><% }); %></dd>
+        <dt>Today</dt><dd><%= focus.blue.existing %></dd><dt>Gap</dt><dd class="warn"><%= focus.vuln %></dd>
+        <dt>Controls</dt><dd><%= focus.controls %></dd><dt>Owner</dt><dd><%= focus.owner %> · <%= focus.status %></dd></dl>
+      <p class="mt btn-row"><a class="btn btn-blue" href="/staff/risks?view=residual">Residual heat map</a><% if (can('risk.edit')) { %><a class="btn" href="/staff/risks?edit=<%= focus.id %>">Re-score</a><% } %></p></div></section>
+</div>
+<% } %>
+<%- include('partials/footer') %>

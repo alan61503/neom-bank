@@ -1,0 +1,26 @@
+<%- include('partials/top') %>
+<% const active = rows.filter(function (f) { return f.status === 'ACTIVE'; }); const closed = rows.filter(function (f) { return f.status !== 'ACTIVE'; }); %>
+<div class="pagehead"><div><h1>Fixed deposits</h1><p><%= active.length %> active · <%= inr(active.reduce(function (s, f) { return s + f.principal_paise; }, 0), { decimals: 0 }) %> invested</p></div><a class="btn btn-gold" href="/netbanking/deposits/new"><%- ic('plus') %> Open FD</a></div>
+<% if (!active.length) { %>
+<section class="card"><div class="empty"><%- ic('deposit') %><h3>No active deposits</h3><p>Earn up to <%= pct(Math.max.apply(null, rates.FD.map(function (r) { return r.bps; }))) %> p.a.</p><a class="btn btn-navy btn-sm" href="/netbanking/deposits/new">Open FD</a></div></section>
+<% } %>
+<div class="grid-2">
+  <% active.forEach(function (f) { const total = Date.parse(f.maturity_date) - Date.parse(f.opened_at); const done = Math.min(1, (Date.now() - Date.parse(f.opened_at)) / total); %>
+  <a class="fd-card plain" href="/netbanking/deposits/<%= f.id %>">
+    <div class="row-between"><div><b><%= f.number %></b><div class="tiny muted"><%= f.tenure_days %> days @ <%= pct(f.rate_bps) %> p.a.</div></div><span class="chip chip-ok">Active</span></div>
+    <div class="fd-figs"><div><span>Deposited</span><b><%= inr(f.principal_paise, { decimals: 0 }) %></b></div><div><span>At maturity</span><b class="cr"><%= inr(f.maturity_paise, { decimals: 0 }) %></b></div><div><span>Matures</span><b><%= fmtDate(f.maturity_date) %></b></div></div>
+    <div class="fd-progress"><%- fill(done, '#C9A227', 8) %></div>
+    <div class="tiny muted"><%= Math.round(done * 100) %>% of term completed</div>
+  </a>
+  <% }) %>
+</div>
+<% if (closed.length) { %>
+<section class="card sp-top-16">
+  <div class="card-head"><h3>Closed</h3></div>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Deposit</th><th class="hide-sm">Opened</th><th>Closed</th><th class="amt">Paid out</th></tr></thead>
+    <tbody><% closed.forEach(function (f) { %><tr><td><a href="/netbanking/deposits/<%= f.id %>"><%= f.number %></a></td><td class="hide-sm"><%= fmtDate(f.opened_at) %></td><td><%= fmtDate(f.closed_at) %></td><td class="amt"><%= inr(f.closure_paise) %></td></tr><% }) %></tbody>
+  </table></div>
+</section>
+<% } %>
+<%- include('partials/bottom') %>

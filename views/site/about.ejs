@@ -1,0 +1,23 @@
+<%- include('partials/head', { title: 'About Us', desc: 'Neom Bank Ltd., headquartered in Bengaluru.' }) %>
+<%- include('partials/header', { segment: 'personal', active: 'Help' }) %>
+<main id="main">
+  <section class="phero"><div class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / About</div>
+    <h1>About Neom Bank</h1>
+    <p class="lead">A retail bank headquartered in Bengaluru. Simple products, published prices, and banking that works at 2 am.</p>
+  </div></section>
+  <section class="section band-navy"><div class="wrap">
+    <div class="statband">
+      <div><b><%= branches.length %></b><span>branches in 7 cities</span></div>
+      <div><b>24×7</b><span>net banking and card support</span></div>
+      <div><b>₹0</b><span>for online NEFT, RTGS and IMPS</span></div>
+      <div><b>30 s</b><span>authenticator code refresh</span></div>
+    </div>
+  </div></section>
+  <section class="section"><div class="wrap grid-3">
+    <div class="pcard"><span class="pi"><%- ic('scale') %></span><h3>Published prices</h3><p class="small muted">Every fee on our product pages, before it applies.</p></div>
+    <div class="pcard"><span class="pi"><%- ic('shield') %></span><h3>Security first</h3><p class="small muted">Authenticator sign-in, encrypted customer data, tamper-evident audit trail.</p></div>
+    <div class="pcard"><span class="pi"><%- ic('headset') %></span><h3>People who answer</h3><p class="small muted">Customer care at <%= BANK.care %>, around the clock.</p></div>
+  </div></section>
+</main>
+<%- include('partials/footer') %>

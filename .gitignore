@@ -1,0 +1,13 @@
+node_modules/
+.env
+*.db
+*.db-wal
+*.db-shm
+certs/
+.DS_Store
+npm-debug.log*
+*.pem
+*.key
+*.crt
+data/
+*.log

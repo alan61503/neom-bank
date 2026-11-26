@@ -1,0 +1,109 @@
+<%- include('partials/header') %>
+<link rel="stylesheet" href="/css/topology.css">
+<% var NODE = {}; topo.nodes.forEach(function (n) { NODE[n.id] = n; }); var qIps = devices.filter(function (d) { return d.status === 'quarantined'; }).map(function (d) { return d.id; }); %>
+<div class="page-head"><div><div class="eyebrow">Network architecture</div><h1>Network topology &amp; live attack map</h1>
+  <p class="lead">Launch an attack and watch it move across the network; see what it compromised, then apply a defence and re-run to prove containment.</p></div>
+  <div class="atk-live"><span class="dot" id="atk-live-dot" title="live SOC stream"></span><span class="small muted">live</span></div></div>
+<%- include('partials/demo', { section: '§3.1 principles, §3.2 architecture, §3.5 segmentation, §3.6 firewall rules, §3.7 detection &amp; response', what: 'The attack is traced hop by hop with the ATT&CK technique at each node; the impact panel shows the blast radius from real SOC alerts; each defence changes a real firewall rule or device state and the diagram updates to show containment.', rubric: RUBRIC.design }) %>
+
+<div class="card atk-launch">
+  <div class="card-head"><h2>Launch an attack</h2><% if (!can('soc.run')) { %><span class="badge">sign in as admin to launch</span><% } %></div>
+  <div class="atk-scenarios">
+    <% chains.forEach(function (c, i) { %>
+      <div class="atk-scn<%= i === 0 ? ' sel' : '' %>" data-chain="<%= c.id %>">
+        <div class="atk-scn-top"><b><%= c.title %></b><span class="mono small"><%= c.attackerIp %></span></div>
+        <details class="more"><summary>Details</summary><span class="small muted"><%= c.summary %></span></details>
+        <% if (can('soc.run')) { %>
+        <form method="post" action="/staff/network/attack/launch" data-attack="1"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="chain" value="<%= c.id %>"><button class="btn btn-sm btn-danger" type="submit"><svg class="ic"><use href="/img/icons.svg#play"></use></svg>Launch attack</button></form>
+        <% } %>
+      </div>
+    <% }); %>
+  </div>
+</div>
+
+<div class="grid g-atk mt">
+  <div class="card atk-map-card">
+    <div class="topo-wrap">
+      <svg class="topo" viewBox="0 0 1200 700" role="img" aria-label="Neom Bank network topology attack map">
+        <% topo.groups.forEach(function (g) { %><rect class="grp <%= g.cls %>" x="<%= g.x %>" y="<%= g.y %>" width="<%= g.w %>" height="<%= g.h %>" rx="14"/><text class="grp-lbl" x="<%= g.x + 12 %>" y="<%= g.y + 18 %>"><%= g.label %></text><% }); %>
+        <% topo.edges.forEach(function (e) { var a = NODE[e[0]], b = NODE[e[1]]; %><line class="edge" data-e="<%= e[0] %>|<%= e[1] %>" x1="<%= a.x %>" y1="<%= a.y %>" x2="<%= b.x %>" y2="<%= b.y %>"/><% }); %>
+        <g class="atk-overlay" id="atk-overlay"></g>
+        <% topo.nodes.forEach(function (n) { var q = n.id === 'vlan70_cctv' && qIps.length; %>
+          <g class="node k-<%= n.kind %><%= q ? ' qdev' : '' %>" data-id="<%= n.id %>" tabindex="0" role="button" aria-label="<%= n.label %>">
+            <rect x="<%= n.x - 62 %>" y="<%= n.y - 24 %>" width="124" height="48" rx="10"/>
+            <text x="<%= n.x %>" y="<%= n.y - 3 %>" text-anchor="middle"><%= n.label %></text>
+            <text class="sub" x="<%= n.x %>" y="<%= n.y + 13 %>" text-anchor="middle"><%= n.sub %></text>
+            <% if (n.ids) { %><rect class="ids-bg" x="<%= n.x + 30 %>" y="<%= n.y - 33 %>" width="34" height="14" rx="4"/><text class="ids-tag" x="<%= n.x + 47 %>" y="<%= n.y - 23 %>" text-anchor="middle"><%= n.ips ? 'IPS' : 'IDS' %></text><% } %>
+            <text class="atk-tag" x="<%= n.x %>" y="<%= n.y + 40 %>" text-anchor="middle"></text>
+          </g>
+        <% }); %>
+      </svg>
+      <div class="atk-legend">
+        <span><i class="sw sw-probe"></i>probing</span><span><i class="sw sw-comp"></i>compromised</span>
+        <span><i class="sw sw-block"></i>blocked</span><span><i class="sw sw-contain"></i>contained</span>
+      </div>
+    </div>
+    <p class="small muted mt" id="atk-status">Select an attack above and press <b>Launch attack</b> to trace it across the network.<% if (blocks.length) { %> · <b><%= blocks.length %></b> containment rule(s) active.<% } %></p>
+  </div>
+
+  <div class="stack">
+    <div class="card atk-impact" id="atk-impact">
+      <div class="card-head"><h2>Impact — blast radius</h2><span class="badge" id="atk-sev-badge">idle</span></div>
+      <div class="empty" id="atk-impact-empty">No active attack. The compromised nodes, assets and data at risk appear here as the attack moves.</div>
+      <div id="atk-impact-body" hidden>
+        <p class="small muted" id="atk-impact-head"></p>
+        <ul class="atk-blast" id="atk-blast"></ul>
+        <div class="atk-risk" id="atk-risk"></div>
+      </div>
+    </div>
+    <div class="card atk-remed" id="atk-remed">
+      <div class="card-head"><h2>Respond — apply live</h2><% if (!can('soc.respond')) { %><span class="badge">sign in to respond</span><% } %></div>
+      <div class="empty" id="atk-remed-empty">Launch an attack to see the defences you can apply.</div>
+      <% if (can('soc.respond')) { %>
+      <div id="atk-remed-body" hidden>
+        <% chains.forEach(function (c) { %>
+        <div class="atk-remed-group" data-chain="<%= c.id %>" hidden>
+          <form method="post" action="/staff/network/defend" data-defend="1"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="chain" value="<%= c.id %>"><input type="hidden" name="action" value="block"><button class="btn btn-sm btn-danger" type="submit">Block source IP (<%= c.attackerIp %>)</button></form>
+          <% if (c.deviceId) { %><form method="post" action="/staff/network/defend" data-defend="1"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="chain" value="<%= c.id %>"><input type="hidden" name="action" value="quarantine"><button class="btn btn-sm btn-danger" type="submit">Quarantine <%= c.deviceId %> → VLAN 99</button></form><% } else { %><form method="post" action="/staff/network/defend" data-defend="1"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="chain" value="<%= c.id %>"><input type="hidden" name="action" value="segment"><button class="btn btn-sm btn-danger" type="submit">Push segmentation rule</button></form><% } %>
+          <form method="post" action="/staff/network/defend" data-defend="1"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="chain" value="<%= c.id %>"><input type="hidden" name="action" value="reset"><button class="btn btn-sm btn-ghost" type="submit">Clear containment</button></form>
+        </div>
+        <% }); %>
+        <p class="small muted mt" id="atk-remed-note">Each defence writes a real firewall rule or device change, then re-computes the attack map.</p>
+      </div>
+      <% } %>
+    </div>
+    <div class="card" id="node-panel"><div class="eyebrow">Zone details</div><h2>Select a node</h2>
+      <div class="empty">Click any node for its zone, VLAN, assets and firewall rules.</div></div>
+  </div>
+</div>
+
+<details class="atk-details mt"><summary>Packet trace, security zones &amp; addressing (detail)</summary>
+<div class="grid g-side mt">
+  <div class="card"><div class="card-head"><h2>Packet trace</h2><span class="badge b-info">firewall · WAF · IDS</span></div>
+    <form id="packet-form" method="post" action="/staff/network/packet" class="toolform">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div><label for="pk-src">Source</label><select id="pk-src" name="src"><% simZones.forEach(function (z) { %><option value="<%= z.id %>" <%= form && form.src === z.id ? 'selected' : '' %>><%= z.label %></option><% }); %></select></div>
+      <div><label for="pk-dst">Destination</label><select id="pk-dst" name="dst"><% simZones.forEach(function (z) { %><option value="<%= z.id %>" <%= (form ? form.dst === z.id : z.id === 'cloudfront') ? 'selected' : '' %>><%= z.label %></option><% }); %></select></div>
+      <div><label for="pk-proto">Protocol</label><select id="pk-proto" name="proto"><% ['TCP', 'UDP', 'any'].forEach(function (p) { %><option <%= form && form.proto === p ? 'selected' : '' %>><%= p %></option><% }); %></select></div>
+      <div><label for="pk-port">Port</label><input id="pk-port" name="port" type="number" min="0" max="65535" value="<%= form ? form.port : 443 %>" required></div>
+      <div><label for="pk-ip">Source IP (optional)</label><input id="pk-ip" name="srcIp" maxlength="15" value="<%= form && form.srcIp ? form.srcIp : '' %>" placeholder="default for zone"></div>
+      <div class="field-wide"><label for="pk-payload">HTTP payload (optional, inspected by WAF/IDS)</label><input id="pk-payload" name="payload" maxlength="300" value="<%= form ? form.payload : '' %>" placeholder="/netbanking/txn?id=1' OR '1'='1"></div>
+      <div><button class="btn btn-primary" type="submit"><svg class="ic"><use href="/img/icons.svg#play"></use></svg>Send packet</button></div>
+    </form>
+    <div class="btn-row mt"><span class="small muted">Presets:</span><% presets.forEach(function (p) { %><button class="btn btn-sm" type="button" data-preset="<%= JSON.stringify(p) %>"><%= p.label %></button><% }); %></div>
+    <div id="packet-verdict" class="verdict<%= result ? (result.decision === 'ALLOW' ? ' verdict-allow' : ' verdict-deny') : ' hidden' %>"><% if (result) { %><div class="verdict-head"><span class="verdict-badge"><%= result.decision %></span><span>Firewall: <%= result.firewall.action %> by rule <%= result.firewall.rule %> — <%= result.firewall.note %></span></div><% } %></div>
+  </div>
+  <div class="card"><h2>Hop-by-hop trace</h2>
+    <ol class="hops" id="hop-list"><% if (result) { result.hops.forEach(function (h) { %><li><b><%= h.label %></b><% h.events.forEach(function (ev) { %><span class="ev ev-<%= ev.type %>"><%= ev.text %></span><% }); %></li><% }); } %></ol>
+    <% if (!result) { %><p class="small muted">Send a packet to see each hop.</p><% } %></div>
+</div>
+
+<div class="grid g2 mt">
+  <div class="card"><h2>Security zones &amp; trust levels</h2><table class="tbl compact"><thead><tr><th>Zone</th><th>Components</th><th>Trust</th><th>Key controls</th></tr></thead><tbody>
+    <% zones.forEach(function (z) { %><tr><td><b><%= z.zone %></b></td><td class="small"><%= z.components %></td><td class="small"><%= z.trust %></td><td class="small"><%= z.controls %></td></tr><% }); %></tbody></table></div>
+  <div class="card"><h2>VLAN &amp; addressing plan</h2><table class="tbl compact"><thead><tr><th>VLAN</th><th>Name</th><th>Subnet</th><th>Permitted flows</th></tr></thead><tbody>
+    <% vlans.forEach(function (v) { %><tr><td class="mono"><%= v.vlan %></td><td><%= v.name %></td><td class="mono small"><%= v.subnet %></td><td class="small"><%= v.flows %></td></tr><% }); %>
+    <tr><td class="mono">99</td><td>Quarantine</td><td class="mono small">10.30.99.0/24</td><td class="small">No routes; deny-all dynamic rule (device quarantine)</td></tr></tbody></table></div>
+</div>
+</details>
+<%- include('partials/footer', { scripts: ['topology', 'attackmap'] }) %>

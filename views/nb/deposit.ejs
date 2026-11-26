@@ -1,0 +1,40 @@
+<%- include('partials/top') %>
+<a class="back" href="/netbanking/deposits"><%- ic('chevron-left') %> Fixed deposits</a>
+<div class="pagehead"><div><h1><%= fd.number %></h1><p><%= fd.tenure_days %> days @ <%= pct(fd.rate_bps) %> p.a.</p></div>
+  <span class="chip <%= fd.status === 'ACTIVE' ? 'chip-ok' : 'chip-plain' %>"><%= fd.status === 'ACTIVE' ? 'Active' : 'Closed' %></span></div>
+<% const total = Date.parse(fd.maturity_date) - Date.parse(fd.opened_at); const done = Math.min(1, Math.max(0, ((fd.closed_at ? Date.parse(fd.closed_at) : Date.now()) - Date.parse(fd.opened_at)) / total)); %>
+<div class="grid-2">
+  <section class="card">
+    <div class="card-body stack">
+      <div class="fd-figs fd-figs-lg">
+        <div><span>Deposited</span><b><%= inr(fd.principal_paise) %></b></div>
+        <div><span><%= fd.status === 'ACTIVE' ? 'At maturity' : 'Paid out' %></span><b class="cr"><%= inr(fd.status === 'ACTIVE' ? fd.maturity_paise : fd.closure_paise) %></b></div>
+        <div><span><%= fd.status === 'ACTIVE' ? 'Matures' : 'Closed' %></span><b><%= fmtDate(fd.status === 'ACTIVE' ? fd.maturity_date : fd.closed_at) %></b></div>
+      </div>
+      <div><div class="fd-progress"><%- fill(done, '#C9A227', 8) %></div><div class="row-between tiny muted sp-top-8"><span><%= fmtDate(fd.opened_at) %></span><span><%= Math.round(done * 100) %>%</span><span><%= fmtDate(fd.maturity_date) %></span></div></div>
+      <dl class="kv">
+        <dt>Linked account</dt><dd><%= acct.product %> · <%= maskAccount(acct.number) %></dd>
+        <dt>Interest</dt><dd>Compounded quarterly, paid at maturity</dd>
+        <% if (fd.status !== 'ACTIVE') { %><dt>Rate applied on closure</dt><dd><%= pct(fd.closure_bps) %></dd><% } %>
+      </dl>
+    </div>
+  </section>
+  <% if (quote) { %>
+  <section class="card">
+    <div class="card-head"><h3>Close early</h3></div>
+    <div class="card-body stack">
+      <div class="fd-figs">
+        <div><span>Held</span><b><%= quote.heldDays %> days</b></div>
+        <div><span>Rate</span><b><%= pct(quote.bps) %></b></div>
+        <div><span>You get</span><b class="cr"><%= inr(quote.payout) %></b></div>
+      </div>
+      <p class="small muted">Rate for <%= quote.heldDays %> days minus <%= pct(quote.penaltyBps) %> penalty<%= quote.heldDays < 7 ? '; no interest under 7 days' : '' %>. Interest given up: <b><%= inr(fd.maturity_paise - quote.payout) %></b>.</p>
+      <form method="post" action="/netbanking/deposits/<%= fd.id %>/close" data-confirm="Close <%= fd.number %> now and receive <%= inr(quote.payout) %>?" data-busy>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn-danger btn-block" type="submit">Close deposit and credit <%= inr(quote.payout) %></button>
+      </form>
+    </div>
+  </section>
+  <% } %>
+</div>
+<%- include('partials/bottom') %>

@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<div class="page-head"><div><div class="eyebrow">Portal security</div><h1>Users, MFA &amp; sessions</h1>
+  <p class="lead">Staff accounts, second factor, lockouts and role permissions for this portal.</p></div>
+  <% if (can('demo.reset')) { %><form method="post" action="/staff/admin/reset" data-confirm="Re-seed all operational tables? Users, MFA and the audit chain are kept."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-danger" type="submit">Reset operational data</button></form><% } %></div>
+<div class="grid g3">
+  <div class="card"><h2>Controls in force</h2><ul class="ticks small">
+    <li>Passwords: <b>scrypt</b> with per-user salt; constant-time compare</li>
+    <li>MFA: <b>TOTP (RFC 6238)</b> for <%= mfaRoles.join(', ') %>; QR enrolment; code reuse refused</li>
+    <li>Lockout: <b><%= lockout.maxFailures %></b> failures → locked <%= lockout.lockMinutes %> min; per-IP rate limit (HTTP 429)</li>
+    <li>Sessions: regenerated at login, HttpOnly + SameSite=Strict + Secure cookie, idle timeout <b><%= session ? session.idleMin : 15 %> min</b></li>
+    <li>CSRF: synchroniser token on every POST (forms + fetch header)</li>
+    <li>Headers: helmet CSP <code>script-src 'self'</code>, no inline script/style, frame-ancestors none, nosniff</li>
+    <li>SQL: parameterised everywhere (string-built SQL exists only in the isolated AppSec test range)</li></ul></div>
+  <div class="card span2"><h2>Users</h2><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>MFA</th><th>Failures</th><th>Locked until</th><th>Last login</th><th></th></tr></thead><tbody>
+    <% users.forEach(function (u) { var locked = u.locked_until && Date.parse(u.locked_until) > Date.now(); %><tr><td><b><%= u.username %></b><div class="small muted"><%= u.display_name %></div></td><td class="small"><%= ROLE_LABELS[u.role] %></td>
+      <td><span class="badge <%= u.mfa_enabled ? 'b-ok' : (mfaRoles.indexOf(u.role) >= 0 ? 'b-high' : '') %>"><%= u.mfa_enabled ? 'enrolled' : (mfaRoles.indexOf(u.role) >= 0 ? 'enrol at next login' : 'not required') %></span></td>
+      <td><%= u.failed_attempts %></td><td><span class="badge <%= locked ? 'b-critical' : '' %>"><%= locked ? new Date(u.locked_until).toLocaleTimeString('en-IN') : '—' %></span></td><td class="small"><%= ago(u.last_login) %></td>
+      <td><% if (can('users.manage')) { %><div class="btn-row">
+        <% if (u.failed_attempts || locked) { %><form method="post" action="/staff/security/users/<%= u.id %>/unlock" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm" type="submit">Unlock</button></form><% } %>
+        <% if (u.mfa_enabled && (!user || u.username !== user.username)) { %><form method="post" action="/staff/security/users/<%= u.id %>/mfa-reset" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-ghost" type="submit">Reset MFA</button></form><% } %></div><% } %></td></tr><% }); %>
+  </tbody></table></div>
+</div>
+<div class="grid g2 mt">
+  <div class="card"><h2>Role-based access control</h2><table class="tbl compact"><thead><tr><th>Permission</th><th>Admin</th><th>DPO</th><th>Viewer</th></tr></thead><tbody>
+    <% Object.keys(perms).forEach(function (p) { %><tr><td class="mono small"><%= p %></td><% ['security_admin', 'privacy_officer', 'read_only'].forEach(function (r) { %><td><%= perms[p].indexOf(r) >= 0 ? 'yes' : '' %></td><% }); %></tr><% }); %></tbody></table>
+    <p class="small muted mt">Every denied attempt is written to the audit log.</p></div>
+  <div class="card"><h2>Recent authentication &amp; security events</h2><table class="tbl compact"><tbody><% events.forEach(function (e) { %><tr><td class="small nowrap"><%= ago(e.at) %></td><td><%= e.actor %></td><td class="mono small"><%= e.action %></td><td class="small"><%= e.detail %></td></tr><% }); %></tbody></table></div>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,24 @@
+<%- include('partials/head', { title: 'Branches & IFSC', desc: 'Find a Neom Bank branch, its IFSC code, address and working hours.' }) %>
+<%- include('partials/header', { segment: 'personal', active: 'Help' }) %>
+<main id="main">
+  <section class="phero"><div class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / Branches</div>
+    <h1>Branches &amp; IFSC</h1>
+    <p class="lead">Mon – Sat, 9:30 am – 4:30 pm. Closed on 2nd and 4th Saturdays.</p>
+  </div></section>
+  <section class="section-tight"><div class="wrap stack">
+    <div class="field branch-search"><label for="branch-q">Search by city, area or IFSC</label><input class="input" id="branch-q" type="search" placeholder="e.g. Bengaluru or NEOM0000105" autocomplete="off"></div>
+    <div class="grid-3">
+      <% branches.forEach(function (b) { %>
+      <div class="branch" data-branch="<%= (b.name + ' ' + b.addr + ' ' + b.ifsc).toLowerCase() %>">
+        <div class="row-between"><h3><%= b.name %></h3><% if (b.locker) { %><span class="chip chip-info chip-plain">Lockers</span><% } %></div>
+        <span class="code">IFSC <%= b.ifsc %></span>
+        <span class="small muted"><%= b.addr %></span>
+        <a class="small" href="tel:<%= b.phone.replace(/\s/g, '') %>"><%- ic('phone', 'ic-sm') %> <%= b.phone %></a>
+      </div>
+      <% }) %>
+    </div>
+    <div class="empty hidden" id="branch-none"><%- ic('pin') %><h3>No branch found</h3><p>Call <%= BANK.care %> for the nearest branch.</p></div>
+  </div></section>
+</main>
+<%- include('partials/footer') %>

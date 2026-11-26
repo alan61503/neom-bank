@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+<div class="page-head"><div><div class="eyebrow">Victim view · staff webmail</div><h1>Neom Mail · <%= emp.name %></h1>
+  <p class="lead">Open the message, click the link, or press Report phish.</p></div>
+  <form method="get" action="/staff/phish/mailbox" class="btn-row"><label for="emp" class="mt0">Mailbox of</label><select id="emp" name="emp" class="autosubmit"><% emps.forEach(function (e) { %><option value="<%= e.id %>" <%= e.id === emp.id ? 'selected' : '' %>><%= e.name %> (<%= e.department %>)</option><% }); %></select><noscript><button class="btn btn-sm">Open</button></noscript></form></div>
+
+<div class="mail">
+  <div class="mail-folders">
+    <div class="small muted mb"><%= emp.email %></div>
+    <a href="/staff/phish/mailbox?emp=<%= emp.id %>" class="<%= folder === 'inbox' ? 'active' : '' %>"><span>Inbox</span><span><%= counts.inbox || 0 %></span></a>
+    <a href="/staff/phish/mailbox?emp=<%= emp.id %>&folder=quarantine" class="<%= folder === 'quarantine' ? 'active' : '' %>"><span>Quarantine</span><span><%= counts.quarantine || 0 %></span></a>
+    <p class="small muted mt">Rejected (by DMARC): <%= counts.rejected || 0 %><br>Purged by SOC: <%= counts.purged || 0 %></p>
+    <a class="small" href="/staff/phish">&larr; Phishing attack</a>
+  </div>
+  <div class="mail-list">
+    <% list.forEach(function (m2) { %><a href="/staff/phish/mailbox/<%= m2.id %>" class="<%= !m2.opened_at && m2.folder === 'inbox' ? 'unread' : '' %><%= msg && msg.id === m2.id ? ' sel' : '' %>">
+      <div class="from"><span><%= m2.from_name %></span><span><%= ago(m2.delivered_at) %></span></div><div class="subj"><%= m2.subject %></div>
+      <% if (m2.reported_at) { %><span class="badge b-ok">reported</span><% } %><% if (m2.campaign_id && folder === 'quarantine') { %><span class="badge b-ok">held by gateway</span><% } %></a><% }); %>
+    <% if (!list.length) { %><div class="empty">Nothing in <%= folder %>.</div><% } %>
+  </div>
+  <div class="mail-view">
+    <% if (msg) { %>
+      <% banners.forEach(function (b) { %><div class="mail-banner <%= /EXTERNAL/.test(b) ? 'ext' : '' %>"><%= b %></div><% }); %>
+      <% if (msg.folder === 'quarantine') { %><div class="notice n-ok">Held in quarantine by the email gateway (score <%= campaign ? campaign.score : '' %>). Links are disabled. Review only.</div><% } %>
+      <div class="hdr"><h2><%= msg.subject %></h2>
+        <div class="small"><b><%= msg.from_name %></b> &lt;<span class="mono"><%= msg.from_addr %></span>&gt;</div>
+        <div class="small muted">to <%= emp.email %> · <%= new Date(msg.delivered_at).toLocaleString('en-IN') %></div></div>
+      <div class="mail-body"><% msg.body.split('\n').forEach(function (line) { %><p><%= line %></p><% }); %>
+        <% if (msg.campaign_id) { %>
+          <% if (msg.folder === 'inbox') { %><a class="lure" href="/staff/phish/l/<%= msg.token %>"><%= msg.link_text %></a>
+          <% } else { %><span class="lure muted">[link disabled in quarantine] <%= msg.link_text %></span><% } %>
+        <% } %>
+        <p class="small muted mt">— <%= msg.from_name %></p></div>
+      <div class="btn-row mt">
+        <% if (!msg.reported_at) { %><form method="post" action="/staff/phish/mailbox/<%= msg.id %>/report" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-blue" type="submit"><svg class="ic"><use href="/img/icons.svg#flag"></use></svg>Report phish</button></form>
+        <% } else { %><span class="badge b-ok">Reported to the SOC <%= ago(msg.reported_at) %></span><% } %>
+        <% if (campaign) { %><a class="btn btn-sm" href="/staff/phish/campaign/<%= campaign.id %>">Campaign dashboard</a><% } %>
+      </div>
+    <% } else { %><div class="empty">Select a message.</div><% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,41 @@
+<%- include('partials/head', { title: 'Security Centre', desc: 'Bank safely with Neom Bank: how we protect you and how to report fraud.' }) %>
+<%- include('partials/header', { segment: 'personal', active: 'Help' }) %>
+<main id="main">
+  <section class="phero"><div class="wrap phero-grid">
+    <div>
+      <div class="crumbs"><a href="/">Home</a> / Security centre</div>
+      <h1>Bank safely</h1>
+      <p class="lead">We will never call, text or email you for these:</p>
+      <div class="never"><span><%- ic('x', 'ic-sm') %> Password</span><span><%- ic('x', 'ic-sm') %> OTP / authenticator code</span><span><%- ic('x', 'ic-sm') %> Card PIN</span><span><%- ic('x', 'ic-sm') %> CVV</span><span><%- ic('x', 'ic-sm') %> Screen-sharing apps</span></div>
+    </div>
+    <a class="btn btn-gold btn-lg" href="tel:18002666366"><%- ic('phone') %> Report fraud: <%= BANK.care %></a>
+  </div></section>
+  <section class="section-tight"><div class="wrap stack-lg">
+    <div>
+      <div class="section-head"><div><hr class="rule-gold"><h2>Lost money? Act within minutes</h2></div></div>
+      <div class="levels">
+        <div class="level"><span class="lv">1</span><h3>Block</h3><p class="small muted">Net banking → Cards → Block, or call <%= BANK.care %>.</p></div>
+        <div class="level"><span class="lv">2</span><h3>Report</h3><p class="small muted">Call us 24×7. Note the complaint number.</p></div>
+        <div class="level"><span class="lv">3</span><h3>Reset</h3><p class="small muted">Change your password and re-link your authenticator.</p></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-head"><div><hr class="rule-gold"><h2>How net banking protects you</h2></div></div>
+      <div class="feats">
+        <div class="feat"><span class="fi"><%- ic('qr') %></span><div><b>Authenticator app</b><span>A fresh 6-digit code every 30 s</span></div></div>
+        <div class="feat"><span class="fi"><%- ic('lock') %></span><div><b>Lock after failed tries</b><span>Repeated wrong passwords lock access</span></div></div>
+        <div class="feat"><span class="fi"><%- ic('clock') %></span><div><b>Auto sign-out</b><span>After a few minutes of inactivity</span></div></div>
+        <div class="feat"><span class="fi"><%- ic('users') %></span><div><b>New payee cooling</b><span>Lower limit for the first 24 hours</span></div></div>
+        <div class="feat"><span class="fi"><%- ic('bell') %></span><div><b>Instant alerts</b><span>Every login and transfer</span></div></div>
+        <div class="feat"><span class="fi"><%- ic('eye') %></span><div><b>Active sessions</b><span>See and sign out other devices</span></div></div>
+      </div>
+    </div>
+    <div class="faq">
+      <details open><summary>A caller says my KYC will expire and asks for an OTP <%- ic('chevron-down') %></summary><div>Hang up. KYC is updated only at a branch or through net banking. No one from Neom Bank will ask for a code.</div></details>
+      <details><summary>I received a link to “unblock” my account <%- ic('chevron-down') %></summary><div>Do not open it. Our net banking address is always <b>neombank.in/netbanking</b>. Type it yourself.</div></details>
+      <details><summary>Someone asked me to install a screen-sharing app <%- ic('chevron-down') %></summary><div>Uninstall it, change your password and call <%= BANK.care %>.</div></details>
+    </div>
+  </div></section>
+  <div class="section-tight"></div>
+</main>
+<%- include('partials/footer') %>

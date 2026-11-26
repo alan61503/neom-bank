@@ -1,0 +1,16 @@
+    </div>
+  </main>
+  <nav class="tabbar" aria-label="Quick menu">
+    <a href="/netbanking/dashboard" class="<%= here === '/netbanking/dashboard' ? 'on' : '' %>"><%- ic('home') %>Home</a>
+    <a href="/netbanking/accounts" class="<%= here.indexOf('/netbanking/accounts') === 0 ? 'on' : '' %>"><%- ic('wallet') %>Accounts</a>
+    <a href="/netbanking/pay" class="pay"><%- ic('transfer') %>Pay</a>
+    <a href="/netbanking/cards" class="<%= here.indexOf('/netbanking/cards') === 0 ? 'on' : '' %>"><%- ic('card') %>Cards</a>
+    <button type="button" id="menu-toggle" aria-controls="side" aria-expanded="false"><%- ic('menu') %>More</button>
+  </nav>
+</div>
+<div class="idle-warn" id="idle-warn" hidden role="alertdialog" aria-live="assertive">
+  <%- ic('clock') %><span>You will be logged out in <b id="idle-left">60</b> s for your security.</span>
+  <button class="btn btn-gold btn-sm" type="button" id="idle-stay">Stay logged in</button>
+</div>
+</body>
+</html>

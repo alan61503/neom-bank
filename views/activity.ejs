@@ -1,0 +1,51 @@
+<%- include('partials/header') %>
+<%- include('partials/demo', { section: '§3.7 Monitoring, logging and SIEM visibility', what: 'A live window onto the running server: every HTTP request (method, path, status, source IP, WAF/IDS verdict) and every database write (table, operation, row id, redacted columns), streamed over Server-Sent Events as it happens. Run npm run demo:bruteforce or npm run demo:sqli from a second terminal and watch the lockout write, deny-rule insert and alert rows arrive.', rubric: RUBRIC.design }) %>
+<div class="page-head"><div><h1>Live activity <span class="dot" id="act-dot" title="live stream"></span></h1>
+  <p class="sub">Every request to this server and every database write, as it happens.</p></div>
+  <div class="btn-row">
+    <button class="btn btn-sm" id="act-pause" type="button">Pause</button>
+    <button class="btn btn-sm btn-ghost" id="act-clear" type="button">Clear</button>
+  </div>
+</div>
+
+<div class="grid g4">
+  <div class="card kpi"><span class="kpi-lbl">Requests</span><span class="kpi-num" id="act-http">0</span><span class="kpi-sub">since this page opened</span></div>
+  <div class="card kpi"><span class="kpi-lbl">DB writes</span><span class="kpi-num" id="act-db">0</span><span class="kpi-sub">INSERT / UPDATE / DELETE</span></div>
+  <div class="card kpi k-high"><span class="kpi-lbl">403 / blocked</span><span class="kpi-num" id="act-blocked">0</span><span class="kpi-sub">firewall / WAF verdicts</span></div>
+  <div class="card kpi k-crit"><span class="kpi-lbl">IDS alerts</span><span class="kpi-num" id="act-alert">0</span><span class="kpi-sub">signatures matched</span></div>
+</div>
+
+<div class="card mt">
+  <div class="card-head"><h2>Activity stream</h2>
+    <div class="seg-tabs" role="tablist">
+      <button class="seg on" data-filter="all" type="button">All</button>
+      <button class="seg" data-filter="http" type="button">HTTP</button>
+      <button class="seg" data-filter="db" type="button">DB writes</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="tbl compact tnum" id="act-table">
+      <thead><tr><th>Time</th><th>Feed</th><th>Event</th><th>Source</th><th>Verdict / rows</th></tr></thead>
+      <tbody id="act-rows">
+        <% recent.forEach(function (e) { %>
+          <tr class="act-row<%= e.type === 'http' && (e.status === 403 || e.status === 423 || e.status === 429) ? ' v-block' : '' %><%= e.type === 'http' && /leak/.test(e.verdict || '') ? ' v-leak' : '' %>" data-type="<%= e.type %>">
+            <td class="mono muted"><%= new Date(e.at).toLocaleTimeString('en-GB') %></td>
+            <% if (e.type === 'http') { %>
+              <td><span class="badge b-info">HTTP</span></td>
+              <td><span class="mono"><b><%= e.method %></b> <%= e.path %></span></td>
+              <td class="mono small"><%= e.ip || '—' %></td>
+              <td><span class="badge <%= e.status >= 500 ? 'b-critical' : e.status === 403 || e.status === 423 || e.status === 429 ? 'b-high' : e.status >= 400 ? 'b-medium' : 'b-ok' %>"><%= e.status %></span> <span class="small muted"><%= e.verdict || '' %></span></td>
+            <% } else { %>
+              <td><span class="badge b-gold">DB</span></td>
+              <td><span class="mono"><b><%= e.op %></b> <%= e.table %><%= e.rowid != null ? '#' + e.rowid : '' %></span> <span class="small muted"><%= e.change %></span></td>
+              <td class="small muted">server</td>
+              <td class="mono small"><%= e.changes != null ? e.changes + ' row(s)' : '' %></td>
+            <% } %>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <div class="empty <%= recent.length ? 'hidden' : '' %>" id="act-empty">No activity yet. Run <span class="mono">npm run demo:sqli</span> or <span class="mono">npm run demo:bruteforce</span> in a second terminal.</div>
+  </div>
+</div>
+<%- include('partials/footer', { scripts: ['activity'] }) %>

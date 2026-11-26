@@ -1,0 +1,27 @@
+<%- include('partials/header') %>
+<div class="outcome o-red"><svg class="ic"><use href="/img/icons.svg#alarm"></use></svg><span class="big">Security awareness exercise</span><span class="small">You <%= m.submitted_at ? 'submitted the sign-in form' : 'opened the link' %> from <b><%= c.from_addr %></b>. Nothing you typed was stored.</span></div>
+<div class="card">
+  <div class="card-head"><h2>Where this email would have taken your password</h2></div>
+  <div class="flowline">
+    <div class="fstep f-hit"><svg class="ic"><use href="/img/icons.svg#mail"></use></svg>Lure delivered</div><span class="farrow"></span>
+    <div class="fstep f-hit"><svg class="ic"><use href="/img/icons.svg#eye"></use></svg>Opened</div><span class="farrow"></span>
+    <div class="fstep f-hit"><svg class="ic"><use href="/img/icons.svg#link"></use></svg>Link clicked</div><span class="farrow"></span>
+    <div class="fstep <%= m.submitted_at ? 'f-hit' : '' %>"><svg class="ic"><use href="/img/icons.svg#key"></use></svg>Password typed</div><span class="farrow"></span>
+    <div class="fstep <%= m.submitted_at ? 'f-hit' : '' %>"><svg class="ic"><use href="/img/icons.svg#target"></use></svg>Attacker signs in</div><span class="farrow"></span>
+    <div class="fstep f-ok"><svg class="ic"><use href="/img/icons.svg#shield"></use></svg>MFA + Report phish</div>
+  </div>
+</div>
+<div class="grid g2 mt">
+  <div class="card"><h2>Red flags in this email</h2>
+    <ol class="steps"><% indicators.forEach(function (i) { %><li><b><%= i.title %></b><div class="small muted wrap-any"><%= i.detail %></div></li><% }); %></ol></div>
+  <div class="card"><h2>Next time</h2>
+    <ul class="ticks">
+      <li>Check the address, not the display name. Ours is <code>neombank.in</code>.</li>
+      <li>Hover over links before clicking.</li>
+      <li>"Expires today" and "account suspended" are pressure tactics.</li>
+      <li>The bank never asks for passwords or OTPs by email.</li>
+      <li>Press <b>Report phish</b>. Reporting is never punished.</li>
+    </ul>
+    <div class="btn-row mt"><a class="btn btn-blue" href="/staff/phish/mailbox?emp=<%= m.employee_id %>">Back to mailbox</a><a class="btn" href="/staff/phish">Back to campaign</a></div></div>
+</div>
+<%- include('partials/footer') %>

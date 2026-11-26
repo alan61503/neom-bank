@@ -1,0 +1,15 @@
+<%- include('partials/authshell') %>
+<div class="steps-dots"><span class="on">1</span> Password <span class="on">2</span> Enrol authenticator <span>3</span> Portal</div>
+<h2>Set up two-factor authentication</h2>
+<p class="sub">Password accepted for <b><%= username %></b>. Privileged roles need a second factor. Scan with Google Authenticator, Microsoft Authenticator or Authy.</p>
+<% if (error) { %><div class="notice n-err" role="alert"><%= error %></div><% } %>
+<div class="mfa-qr"><img src="<%= qr %>" alt="QR code for the authenticator app" width="200" height="200"></div>
+<p class="small center muted">Can't scan? Enter this key manually (TOTP, SHA-1, 6 digits, 30 s):</p>
+<p class="mfa-key" id="mfa-key"><%= secret %></p>
+<form method="post" action="/staff/mfa/setup">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div><label for="code">6-digit code</label><input id="code" class="otp-input" type="text" name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" required autofocus></div>
+  <button type="submit" class="btn btn-navy">Verify and sign in</button>
+</form>
+<form method="post" action="/staff/mfa/cancel" class="mt"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn btn-ghost btn-sm">Cancel</button></form>
+<%- include('partials/authend') %>

@@ -1,0 +1,6 @@
+<% const names = typeof stepNames !== 'undefined' ? stepNames : ['Details', 'Review', 'Authorise', 'Done']; %>
+<ol class="steps" aria-label="Progress">
+  <% names.forEach(function (n, i) { const st = i < step ? 'done' : i === step ? 'on' : ''; %>
+  <li class="step <%= st %>" <%= i === step ? 'aria-current=step' : '' %>><b><% if (i < step) { %><%- ic('check', 'ic-sm') %><% } else { %><%= i + 1 %><% } %></b><span><%= n %></span></li>
+  <% }) %>
+</ol>

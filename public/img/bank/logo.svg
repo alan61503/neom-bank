@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 48" width="232" height="48" role="img" aria-label="Neom Bank">
+  <rect x="0" y="2" width="44" height="44" rx="9" fill="#0B2545"/>
+  <path d="M11.7 34.3V13.7h5L27.5 27.9V13.7h4.8v20.6h-4.9L16.5 20.2v14.1z" fill="#FFFFFF"/>
+  <path d="M16.5 13.7h.2L27.5 27.9v6.4L16.5 20.2z" fill="#C9A227"/>
+  <rect x="11.7" y="37" width="20.6" height="1.7" rx=".85" fill="#C9A227"/>
+  <text x="56" y="31.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="-0.3" fill="#0B2545">Neom</text>
+  <text x="132" y="31.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="400" letter-spacing="-0.3" fill="#1D4E89">Bank</text>
+</svg>

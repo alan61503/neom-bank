@@ -1,0 +1,3 @@
+<% if (flash) { const fk = flash.type === 'ok' ? 'ok' : flash.type === 'err' ? 'err' : 'info'; %>
+<div class="alert alert-<%= fk %> flash" role="<%= fk === 'err' ? 'alert' : 'status' %>"><%- ic(fk === 'ok' ? 'check-circle' : fk === 'err' ? 'alert' : 'info') %><div><%= flash.msg %></div></div>
+<% } %>

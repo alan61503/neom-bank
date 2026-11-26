@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+<div class="page-head"><div><div class="eyebrow">Audit &amp; integrity · PCI DSS Req. 10</div><h1>Tamper-evident audit log</h1>
+  <p class="lead">SHA-256 hash chain: Verify pinpoints the first altered or deleted entry.</p>
+  <details class="more"><summary>Hash formula</summary><p class="small"><code>hash = SHA-256(id | time | actor | role | action | detail | prev_hash)</code></p></details></div></div>
+<div class="grid g-side">
+  <div class="card"><div class="btn-row">
+      <form method="post" action="/staff/audit/verify" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-primary" type="submit"><svg class="ic"><use href="/img/icons.svg#check"></use></svg>Verify chain</button></form>
+      <% if (can('audit.tamper')) { %><form method="post" action="/staff/audit/tamper" class="inline" data-confirm="Silently edit one stored entry (integrity test)?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-danger" type="submit">Tamper with an entry</button></form>
+      <form method="post" action="/staff/audit/untamper" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn" type="submit">Restore from backup</button></form><% } %></div>
+    <% if (verify) { %><div class="verdict <%= verify.ok ? 'verdict-allow' : 'verdict-deny' %>"><div class="verdict-head"><span class="verdict-badge"><%= verify.ok ? 'INTACT' : 'TAMPERED' %></span><span><%= verify.reason %></span></div></div><% } %></div>
+  <div class="card kpi"><span class="kpi-lbl">Entries</span><span class="kpi-num"><%= total %></span><span class="kpi-sub">genesis = <span class="mono"><%= genesis.slice(0, 16) %>…</span></span></div>
+</div>
+<div class="card mt"><div class="table-wrap"><table class="tbl compact"><thead><tr><th>#</th><th>When</th><th>Actor</th><th>Action</th><th>Detail</th><th>prev_hash</th><th>hash</th></tr></thead><tbody>
+  <% rows.forEach(function (r) { var bad = verify && !verify.ok && r.id >= verify.brokenAt; %><tr class="<%= bad ? 'row-chg' : '' %><%= verify && verify.brokenAt === r.id ? ' rule-hit' : '' %>"><td class="mono small"><%= r.id %></td><td class="small nowrap"><%= r.at.replace('T', ' ').slice(0, 19) %></td><td><%= r.actor %><div class="small muted"><%= r.role %></div></td><td class="mono small"><%= r.action %></td><td class="small"><%= r.detail %></td><td class="mono small"><%= r.prev_hash.slice(0, 10) %>…</td><td class="mono small"><%= r.hash.slice(0, 10) %>…</td></tr><% }); %>
+</tbody></table></div>
+  <div class="btn-row mt"><% if (page > 0) { %><a class="btn btn-sm" href="/staff/audit?page=<%= page - 1 %>">&larr; Newer</a><% } %><% if ((page + 1) * 40 < total) { %><a class="btn btn-sm" href="/staff/audit?page=<%= page + 1 %>">Older &rarr;</a><% } %></div></div>
+<%- include('partials/footer') %>

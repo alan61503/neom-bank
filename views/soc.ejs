@@ -1,0 +1,65 @@
+<%- include('partials/header') %>
+<% function act(a, path, label, cls) { return '<form method="post" action="/staff/soc/alerts/' + a.id + '/' + path + '" class="inline" data-ajax="1"><input type="hidden" name="_csrf" value="' + csrfToken + '"><button class="btn btn-sm ' + (cls || '') + '" type="submit">' + svg.esc(label) + '</button></form>'; } %>
+<div class="page-head"><div><div class="eyebrow">Threat detection</div><h1>SOC / IDS monitor <span class="dot" id="live-dot" title="live stream"></span></h1>
+  <p class="lead">Launch a scenario, watch alerts stream in, respond, re-run to prove containment.</p></div></div>
+<%- include('partials/demo', { section: '§3.7 Intrusion detection, monitoring and SIEM (use cases, triage, response)', what: 'Launch an attack scenario, watch detection in real time, respond (block IP → dynamic firewall rule, quarantine device, revoke sessions, declare a breach), then re-run to prove containment.', rubric: RUBRIC.design }) %>
+
+<div class="grid g6">
+  <div class="card kpi k-crit"><span class="kpi-lbl">Critical</span><span class="kpi-num" id="sev-critical"><%= sev.critical %></span></div>
+  <div class="card kpi k-high"><span class="kpi-lbl">High</span><span class="kpi-num" id="sev-high"><%= sev.high %></span></div>
+  <div class="card kpi"><span class="kpi-lbl">Medium</span><span class="kpi-num" id="sev-medium"><%= sev.medium %></span></div>
+  <div class="card kpi"><span class="kpi-lbl">Low</span><span class="kpi-num" id="sev-low"><%= sev.low %></span></div>
+  <div class="card kpi k-info"><span class="kpi-lbl">Dynamic blocks</span><span class="kpi-num"><%= blocks.length %></span><span class="kpi-sub"><a href="/staff/firewall">on firewall &rarr;</a></span></div>
+  <div class="card kpi"><span class="kpi-lbl">CAM-03 state</span><span class="kpi-num small"><span class="badge <%= cam && cam.status === 'quarantined' ? 'b-ok' : (cam && cam.default_creds ? 'b-critical' : 'b-info') %>"><%= cam ? cam.status + (cam.default_creds ? ' · default creds' : '') : '—' %></span></span><span class="kpi-sub">branch CCTV · Mirai scenario target</span></div>
+</div>
+
+<div class="grid g-side mt">
+  <div class="stack">
+    <div class="card"><div class="card-head"><h2>Attack scenarios</h2><% if (!can('soc.run')) { %><span class="badge">sign in as admin to launch</span><% } %></div>
+      <p class="small" id="run-status"><%= runs.length ? 'Last run: ' + runs[0].scenario + ' — ' + runs[0].events + ' events, ' + runs[0].dropped + ' dropped, ' + runs[0].alerts + ' alerts' : 'No runs yet.' %></p>
+      <div class="grid g3">
+        <% Object.keys(scenarios).forEach(function (k) { var s = scenarios[k]; %>
+          <div class="scenario"><b><%= s.title %></b><details class="more"><summary>Details</summary><span class="small muted"><%= s.description %></span></details><span class="small"><span class="badge"><%= s.chapter %></span> <% if (s.attacker) { %><span class="mono small"><%= s.attacker %></span><% } %></span>
+            <% if (can('soc.run')) { %><form method="post" action="/staff/soc/launch" data-ajax="1"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="scenario" value="<%= k %>"><button class="btn btn-sm btn-danger" type="submit"><svg class="ic"><use href="/img/icons.svg#play"></use></svg>Launch</button></form><% } %></div>
+        <% }); %>
+      </div></div>
+    <div class="card"><div class="card-head"><h2>Live traffic (sensor view)</h2><span class="small muted">highlighted = dropped by containment</span></div>
+      <ul class="feed" id="feed"><li id="feed-empty"><span class="t">—</span><span class="muted">Waiting for traffic. Launch a scenario.</span></li></ul></div>
+    <div class="card"><div class="card-head"><h2>Detection rules</h2><span class="small muted">local SIDs 1000001+</span></div>
+      <div class="table-wrap"><table class="tbl compact"><thead><tr><th>SID</th><th>Rule</th><th>Type</th><th>ATT&amp;CK</th><th>Logic</th></tr></thead><tbody>
+        <% rules.forEach(function (r) { %><tr><td class="mono"><%= r.sid %></td><td><b><%= r.name %></b><div class="rulebox"><%= r.snort %></div></td><td><span class="badge <%= r.type === 'anomaly' ? 'b-dyn' : 'b-info' %>"><%= r.type %></span></td><td class="small"><b><%= r.mitre.id %></b> <%= r.mitre.name %><br><span class="muted"><%= r.mitre.tactic %></span></td><td class="small"><%= r.logic %></td></tr><% }); %>
+      </tbody></table></div></div>
+  </div>
+  <div class="stack">
+    <div class="card"><div class="card-head"><h2>Alert queue</h2><% if (can('soc.respond')) { %><form method="post" action="/staff/soc/clear" class="inline" data-confirm="Clear the alert board?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-ghost" type="submit">Clear board</button></form><% } %></div>
+      <div class="alert-list" id="alert-list">
+        <% alerts.forEach(function (a) { %>
+          <div class="alert-card sev-<%= a.severity %>"><div class="meta"><span class="badge b-<%= a.severity %>"><%= a.severity.toUpperCase() %></span><b><%= a.rule %></b><span class="badge b-info"><%= a.mitre_id %> <%= a.mitre_name %></span><span class="badge"><%= a.status %></span></div>
+            <div class="small"><%= a.detail %></div>
+            <div class="small muted mono">#<%= a.id %> · SID <%= a.sid %> · src <%= a.src_ip || '—' %> → <%= a.dst_ip || a.target || '—' %> · <%= ago(a.at) %><%= a.action_taken ? ' · ' + a.action_taken : '' %></div>
+            <% if (can('soc.respond') && a.status === 'open') { %><div class="btn-row mt">
+              <% if (a.response === 'block_ip' && a.block_ip) { %><%- act(a, 'block', 'Block ' + a.block_ip, 'btn-danger') %><% } %>
+              <% if (a.response === 'quarantine' && a.device_id) { %><%- act(a, 'quarantine', 'Quarantine ' + a.device_id, 'btn-danger') %><% } %>
+              <% if (a.response === 'quarantine' && a.block_ip) { %><%- act(a, 'block', 'Block C2 ' + a.block_ip) %><% } %>
+              <% if (a.response === 'revoke_sessions') { %><%- act(a, 'revoke', 'Revoke sessions', 'btn-danger') %><% } %>
+              <%- act(a, 'incident', 'Declare incident') %><%- act(a, 'ack', 'Acknowledge', 'btn-ghost') %></div><% } %>
+          </div>
+        <% }); %>
+        <% if (!alerts.length) { %><div class="empty" id="alerts-empty">No alerts. Launch a scenario.</div><% } %>
+      </div></div>
+    <div class="card"><h2>Active containment</h2>
+      <% if (blocks.length) { %><table class="tbl compact"><tbody><% blocks.forEach(function (b) { %><tr><td><span class="badge <%= b.kind === 'quarantine' ? 'b-critical' : 'b-dyn' %>"><%= b.kind %></span></td><td class="mono"><%= b.ip %></td><td class="small"><%= b.reason %></td>
+        <td><% if (can('soc.respond') && b.kind === 'block_ip') { %><form method="post" action="/staff/firewall/dynamic/<%= b.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="back" value="soc"><button class="btn btn-sm btn-ghost" type="submit">Unblock</button></form><% } %></td></tr><% }); %></tbody></table>
+      <% } else { %><div class="empty">Nothing blocked or quarantined.</div><% } %></div>
+    <div class="card"><h2>Tactics seen</h2><% if (tactics.length) { %><%- svg.hbars(tactics.map(function (t) { return { label: t.tactic || 'n/a', value: t.n, cls: 'c-info' }; }), { width: 360, labelW: 140 }) %><% } else { %><div class="empty">—</div><% } %></div>
+  </div>
+</div>
+
+<div class="grid g2 mt">
+  <div class="card"><h2>SIEM detection use cases</h2><table class="tbl compact"><thead><tr><th>Use case</th><th>Source</th><th>Logic</th><th>Response</th></tr></thead><tbody>
+    <% usecases.forEach(function (u) { %><tr><td><b><%= u.usecase %></b><% if (u.sid) { %> <span class="badge b-info">SID <%= u.sid %></span><% } %></td><td class="small"><%= u.source %></td><td class="small"><%= u.logic %></td><td class="small"><%= u.response %></td></tr><% }); %></tbody></table></div>
+  <div class="card"><h2>Triage priorities</h2><table class="tbl compact"><thead><tr><th>Priority</th><th>Examples</th><th>Ack</th><th>Contain</th></tr></thead><tbody>
+    <% triage.forEach(function (t) { %><tr><td><span class="badge b-<%= t.sev %>"><%= t.priority %></span></td><td class="small"><%= t.examples %></td><td class="small"><%= t.ack %></td><td class="small"><%= t.contain %></td></tr><% }); %></tbody></table>
+    <p class="small muted mt">P1/P2 alerts: <b>Declare incident</b> escalates to the on-call responder; <b>Block IP</b> adds a dynamic firewall rule.</p></div>
+</div>
+<%- include('partials/footer', { scripts: ['soc'] }) %>

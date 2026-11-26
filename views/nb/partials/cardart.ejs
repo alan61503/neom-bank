@@ -1,0 +1,6 @@
+<div class="bankcard <%= c.kind === 'CREDIT' ? 'gold' : '' %> <%= c.status !== 'ACTIVE' ? 'blocked' : '' %>">
+  <div class="bc-top"><span class="bc-brand"><img src="/img/bank/mark.svg" alt=""> Neom Bank</span><span class="bc-type"><%= c.product.replace('Neom ', '').replace(' Card', '') %></span></div>
+  <span class="bc-chip"></span>
+  <div class="bc-num">•••• •••• •••• <%= c.last4 %></div>
+  <div class="bc-foot"><div><small>Card holder</small><b><%= c.name_on_card %></b></div><div><small>Valid thru</small><b><%= String(c.exp_month).padStart(2, '0') %>/<%= String(c.exp_year).slice(2) %></b></div></div>
+</div>

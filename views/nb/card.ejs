@@ -1,0 +1,82 @@
+<%- include('partials/top') %>
+<a class="back" href="/netbanking/cards"><%- ic('chevron-left') %> Cards</a>
+<div class="pagehead"><div><h1><%= card.product %></h1><p><%= maskCard(card.last4) %><% if (acct) { %> · linked to <%= maskAccount(acct.number) %><% } %></p></div>
+  <span class="chip <%= card.status === 'ACTIVE' ? 'chip-ok' : card.status === 'TEMP_BLOCKED' ? 'chip-warn' : 'chip-danger' %>"><%= CARD_STATUS[card.status] %></span></div>
+
+<div class="card-view">
+  <div class="stack">
+    <%- include('partials/cardart', { c: card }) %>
+    <% if (card.status === 'ACTIVE') { %>
+    <form method="post" action="/netbanking/cards/<%= card.id %>/block"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-navy btn-block" type="submit"><%- ic('lock') %> Block temporarily</button></form>
+    <% } else if (card.status === 'TEMP_BLOCKED') { %>
+    <div class="alert alert-warn"><%- ic('lock') %><div>Blocked. All ATM, shop and online transactions are declined.</div></div>
+    <form method="post" action="/netbanking/cards/<%= card.id %>/unblock"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-gold btn-block" type="submit"><%- ic('unlock') %> Unblock card</button></form>
+    <% } else { %>
+    <div class="alert alert-err"><%- ic('x-circle') %><div>Blocked permanently (reported lost/stolen). A replacement has been requested — see <a href="/netbanking/services">Service requests</a>.</div></div>
+    <% } %>
+    <% if (card.kind === 'CREDIT') { %>
+    <a class="btn btn-gold btn-block" href="/netbanking/cards/<%= card.id %>/pay"><%- ic('bill') %> Pay card bill</a>
+    <% } %>
+  </div>
+
+  <div class="stack">
+    <% if (card.kind === 'CREDIT') { %>
+    <section class="card">
+      <div class="card-head"><h3>Card summary</h3><span class="small muted">Statement <%= fmtDate(card.stmt_date) %></span></div>
+      <div class="card-body">
+        <div class="row-between small"><span class="muted">Used</span><span class="muted">Available <b class="num"><%= inr(card.credit_limit - card.outstanding, { decimals: 0 }) %></b></span></div>
+        <div class="meter"><%- fill(card.outstanding / card.credit_limit, '#C9A227', 8) %></div>
+      </div>
+      <div class="cc-summary">
+        <div><span>Total outstanding</span><b><%= inr(card.outstanding) %></b></div>
+        <div><span>Statement balance</span><b><%= inr(card.stmt_balance) %></b></div>
+        <div><span>Minimum due</span><b><%= inr(card.min_due) %></b></div>
+        <div><span>Due date</span><b><%= fmtDate(card.due_date) %></b></div>
+      </div>
+    </section>
+    <% } %>
+
+    <form class="card" method="post" action="/netbanking/cards/<%= card.id %>/controls" data-busy>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="card-head"><h3>Controls &amp; limits</h3><% if (card.status !== 'ACTIVE') { %><span class="chip chip-warn">Locked while blocked</span><% } %></div>
+      <fieldset class="card-body bare" <%= card.status !== 'ACTIVE' ? 'disabled' : '' %>>
+        <ul class="ctl-list">
+          <% [['atm', 'ATM withdrawals', 'atm', 'atm_limit'], ['pos', 'Shops (POS)', 'cart', 'pos_limit'], ['online', 'Online payments', 'globe', 'online_limit'], ['contactless', 'Contactless (tap)', 'wifi', null], ['intl', 'International use', 'plane', null]].forEach(function (r) { %>
+          <li>
+            <span class="ctl-i"><%- ic(r[2]) %></span>
+            <div class="ctl-t"><b><%= r[1] %></b><span><%= r[3] ? 'Daily limit up to ' + inr(CAPS[r[3]], { decimals: 0 }) : (r[0] === 'intl' ? 'Use outside India' : 'Up to ₹5,000 without PIN') %></span></div>
+            <% if (r[3]) { %><div class="ctl-lim prefix"><span>₹</span><input class="input num" name="<%= r[3] %>" inputmode="numeric" value="<%= card[r[3]] / 100 %>" aria-label="<%= r[1] %> daily limit"></div><% } %>
+            <label class="toggle"><input type="checkbox" name="<%= r[0] %>_on" value="1" <%= card[r[0] + '_on'] ? 'checked' : '' %> aria-label="<%= r[1] %>"><span></span></label>
+          </li>
+          <% }) %>
+        </ul>
+      </fieldset>
+      <div class="card-foot row-between"><span class="small muted">Changes apply instantly</span><button class="btn btn-navy" type="submit" <%= card.status !== 'ACTIVE' ? 'disabled' : '' %>>Save controls</button></div>
+    </form>
+
+    <section class="card">
+      <div class="card-head"><h3>Recent card transactions</h3></div>
+      <% if (!txns.length) { %><div class="empty"><%- ic('card') %><h3>No card transactions</h3></div><% } else { %>
+      <ul class="txlist">
+        <% txns.forEach(function (t) { %>
+        <li><span class="txi <%= t.dir === 'CR' ? 'in' : '' %>"><%- ic(t.dir === 'CR' ? 'check' : 'cart') %></span>
+          <div class="t-main"><b><%= t.merchant %></b><span><%= fmtDate(t.posted_at) %> · <%= t.category %></span></div>
+          <div class="t-amt <%= t.dir === 'CR' ? 'cr' : '' %>"><%= t.dir === 'CR' ? '+' : '−' %><%= inr(t.amount_paise) %></div></li>
+        <% }) %>
+      </ul>
+      <% } %>
+    </section>
+
+    <% if (card.status !== 'HOTLISTED') { %>
+    <form class="danger-zone" method="post" action="/netbanking/cards/<%= card.id %>/hotlist" data-confirm="Block this card permanently? This cannot be undone.">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="row-between">
+        <div><h3>Lost or stolen?</h3><p class="small muted">Blocks the card permanently and orders a replacement (₹199 + GST).</p>
+          <label class="check sp-top-8"><input type="checkbox" name="confirm" value="yes" required> I confirm this card is lost or stolen</label></div>
+        <button class="btn btn-danger" type="submit"><%- ic('alert', 'ic-sm') %> Report lost / stolen</button>
+      </div>
+    </form>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/bottom') %>

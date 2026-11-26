@@ -1,0 +1,35 @@
+<%- include('partials/top') %>
+<a class="back" href="/netbanking/services"><%- ic('chevron-left') %> Service requests</a>
+<div class="pagehead"><div><h1><%= title %></h1></div></div>
+<% const errFor = function (k) { return errors[k] ? '<span class="err">' + errors[k].replace(/[<>&"]/g, '') + '</span>' : ''; }; %>
+<form class="card narrow" method="post" action="/netbanking/services/<%= kind === 'cheque' ? 'cheque-book' : kind === 'stop' ? 'stop-cheque' : 'contact' %>" novalidate autocomplete="off" data-busy>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="card-body stack">
+    <% if (error) { %><div class="alert alert-err" role="alert"><%- ic('alert') %><div><%= error %></div></div><% } %>
+    <% if (kind !== 'contact') { %>
+    <div class="field"><label for="acct">Account</label>
+      <select class="select" id="acct" name="accountId"><% accts.forEach(function (a) { %><option value="<%= a.id %>" <%= String(form.accountId) === String(a.id) ? 'selected' : '' %>><%= a.product %> · <%= maskAccount(a.number) %></option><% }) %></select></div>
+    <% } %>
+    <% if (kind === 'cheque') { %>
+    <div class="field"><span class="label">Leaves</span>
+      <div class="seg"><% ['25', '50', '100'].forEach(function (n) { %><label><input type="radio" name="leaves" value="<%= n %>" <%= String(form.leaves) === n ? 'checked' : '' %>><span><%= n %> leaves</span></label><% }) %></div>
+      <%- errFor('leaves') %></div>
+    <div class="alert alert-info"><%- ic('pin') %><div>Delivered to your registered address <b><%= contact.address %></b> in 5–7 working days.</div></div>
+    <% } else if (kind === 'stop') { %>
+    <div class="form-grid">
+      <div class="field"><label for="from">From cheque no.</label><input class="input num <%= errors.from ? 'is-invalid' : '' %>" id="from" name="from" inputmode="numeric" maxlength="6" value="<%= form.from || '' %>"><%- errFor('from') %></div>
+      <div class="field"><label for="to">To cheque no. <span class="muted">(optional)</span></label><input class="input num <%= errors.to ? 'is-invalid' : '' %>" id="to" name="to" inputmode="numeric" maxlength="6" value="<%= form.to || '' %>"><%- errFor('to') %></div>
+    </div>
+    <div class="field"><label for="reason">Reason</label>
+      <select class="select <%= errors.reason ? 'is-invalid' : '' %>" id="reason" name="reason"><option value="">Choose…</option><% ['Lost', 'Damaged', 'Payment not required', 'Incorrect details'].forEach(function (r) { %><option <%= form.reason === r ? 'selected' : '' %>><%= r %></option><% }) %></select><%- errFor('reason') %></div>
+    <div class="alert alert-warn"><%- ic('info') %><div>Takes effect immediately. ₹100 + GST per cheque.</div></div>
+    <% } else { %>
+    <dl class="kv"><dt>Current mobile</dt><dd><%= contact.mobile %></dd><dt>Current email</dt><dd><%= contact.email %></dd></dl>
+    <div class="field"><label for="mobile">New mobile number</label><div class="prefix"><span class="tiny-prefix">+91</span><input class="input num prefix-wide <%= errors.mobile ? 'is-invalid' : '' %>" id="mobile" name="mobile" inputmode="numeric" maxlength="10" value="<%= form.mobile || '' %>"></div><%- errFor('mobile') %></div>
+    <div class="field"><label for="email">New email</label><input class="input <%= errors.email ? 'is-invalid' : '' %>" id="email" name="email" type="email" maxlength="254" value="<%= form.email || '' %>"><%- errFor('email') %></div>
+    <p class="hint">Leave a field empty to keep it unchanged. You’ll confirm with your authenticator code.</p>
+    <% } %>
+  </div>
+  <div class="card-foot row-between"><a class="btn btn-ghost" href="/netbanking/services">Cancel</a><button class="btn btn-gold" type="submit"><%= kind === 'contact' ? 'Continue' : 'Submit request' %></button></div>
+</form>
+<%- include('partials/bottom') %>

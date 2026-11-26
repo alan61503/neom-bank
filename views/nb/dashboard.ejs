@@ -1,0 +1,105 @@
+<%- include('partials/top') %>
+<% const hr = new Date(Date.now() + 330 * 60000).getUTCHours(); const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'; %>
+<div class="hello">
+  <div>
+    <h1><%= greet %>, <%= me.first %></h1>
+    <p><% if (prevLogin) { %><%- ic('clock', 'ic-sm') %> Last login <%= fmtDateTime(prevLogin.at) %> · IP <%= prevLogin.ip %><% } else { %>Welcome to Neom Bank Net Banking<% } %></p>
+  </div>
+  <a class="btn btn-gold" href="/netbanking/pay"><%- ic('transfer') %> Transfer money</a>
+</div>
+
+<section class="acct-tiles" aria-label="Accounts">
+  <% accts.forEach(function (a) { %>
+  <article class="acct <%= a.type === 'CURRENT' ? 'current' : '' %>">
+    <%- spark(a.spark) %>
+    <div><div class="a-type"><%= a.type === 'CURRENT' ? 'Current account' : 'Savings account' %></div><div class="a-no"><%= a.product %> · <%= maskAccount(a.number) %></div></div>
+    <div><div class="a-bal-l">Available balance</div><div class="a-bal"><%= inr(a.balance_paise).slice(0, -3) %><small><%= inr(a.balance_paise).slice(-3) %></small></div></div>
+    <div class="a-actions">
+      <a class="gold" href="/netbanking/pay?type=neom&amp;from=<%= a.id %>"><%- ic('transfer') %> Transfer</a>
+      <a href="/netbanking/accounts/<%= a.id %>"><%- ic('doc') %> Statement</a>
+      <a href="/netbanking/deposits/new"><%- ic('deposit') %> Open FD</a>
+    </div>
+  </article>
+  <% }) %>
+</section>
+
+<section class="summary-strip" aria-label="Summary">
+  <div class="stat"><span class="si"><%- ic('wallet') %></span><div><b><%= inr(totals.balance, { decimals: 0 }) %></b><span>Total in accounts</span></div></div>
+  <div class="stat"><span class="si"><%- ic('deposit') %></span><div><b><%= inr(totals.fd, { decimals: 0 }) %></b><span><%= fds.length %> fixed deposit<%= fds.length === 1 ? '' : 's' %></span></div></div>
+  <div class="stat"><span class="si"><%- ic('arrow-down') %></span><div><b class="cr"><%= inr(inflow.cr, { decimals: 0 }) %></b><span>Money in · 30 days</span></div></div>
+  <div class="stat"><span class="si"><%- ic('arrow-up') %></span><div><b><%= inr(inflow.dr, { decimals: 0 }) %></b><span>Money out · 30 days</span></div></div>
+</section>
+
+<section class="quick sp-top-16" aria-label="Quick actions">
+  <a href="/netbanking/pay"><span class="qi"><%- ic('transfer') %></span>Transfer</a>
+  <a href="/netbanking/bills"><span class="qi"><%- ic('bill') %></span>Pay bills</a>
+  <a href="/netbanking/payees/new"><span class="qi"><%- ic('users') %></span>Add payee</a>
+  <a href="/netbanking/deposits/new"><span class="qi"><%- ic('deposit') %></span>Open FD</a>
+  <a href="/netbanking/cards"><span class="qi"><%- ic('lock') %></span>Block card</a>
+  <a href="/netbanking/services/cheque-book"><span class="qi"><%- ic('chequebook') %></span>Cheque book</a>
+</section>
+
+<div class="dash-grid">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h3>Recent transactions</h3><a class="more small" href="/netbanking/accounts/<%= accts[0] ? accts[0].id : '' %>">Full statement <%- ic('arrow-right') %></a></div>
+      <% if (!recent.length) { %><div class="empty"><%- ic('doc') %><h3>No transactions yet</h3></div><% } else { %>
+      <ul class="txlist">
+        <% recent.forEach(function (t) { %>
+        <li>
+          <span class="txi <%= t.dir === 'CR' ? 'in' : '' %>"><%- ic(txIcon(t)) %></span>
+          <div class="t-main"><b><%= txTitle(t.narration) %></b><span><%= fmtDate(t.posted_at) %> · <%= t.category %> · <%= maskAccount(t.number) %></span></div>
+          <div class="t-amt <%= t.dir === 'CR' ? 'cr' : '' %>"><%= t.dir === 'CR' ? '+' : '−' %><%= inr(t.amount_paise) %><span><%= t.channel %></span></div>
+        </li>
+        <% }) %>
+      </ul>
+      <% } %>
+    </section>
+    <section class="card">
+      <div class="card-head"><h3>Balance · last 60 days</h3><span class="chip chip-plain"><%= inr(series.length ? series[series.length - 1].v : 0, { decimals: 0 }) %></span></div>
+      <div class="card-body trend"><%- trend(series) %></div>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h3>Spending · 30 days</h3></div>
+      <div class="card-body">
+        <% if (!spend.length) { %><div class="empty"><%- ic('chart') %><h3>No spending yet</h3></div><% } else { %>
+        <div class="donut-wrap">
+          <%- donut(spend) %>
+          <ul class="legend">
+            <% spend.forEach(function (s, i) { %><li><span class="sw sw-<%= i %>"></span><%= s.label %><span class="lv"><%= inr(s.value, { decimals: 0 }) %></span></li><% }) %>
+          </ul>
+        </div>
+        <% } %>
+      </div>
+    </section>
+    <% if (bills.length) { %>
+    <section class="card">
+      <div class="card-head"><h3>Bills due</h3><a class="more small" href="/netbanking/bills">All <%- ic('arrow-right') %></a></div>
+      <% bills.forEach(function (b) { %>
+      <div class="lrow"><span class="li"><%- ic('bill') %></span><div class="lt"><b><%= b.nickname %></b><span><%= b.due_date ? 'Due ' + fmtDate(b.due_date) : b.provider %></span></div>
+        <div class="la"><b class="num"><%= inr(b.due_paise) %></b><a class="btn btn-gold btn-sm" href="/netbanking/bills/<%= b.id %>/pay">Pay</a></div></div>
+      <% }) %>
+    </section>
+    <% } %>
+    <section class="card">
+      <div class="card-head"><h3>Cards</h3><a class="more small" href="/netbanking/cards">Manage <%- ic('arrow-right') %></a></div>
+      <% cards.forEach(function (c) { %>
+      <a class="mini-card" href="/netbanking/cards/<%= c.id %>">
+        <span class="mc-art <%= c.kind === 'CREDIT' ? 'gold' : '' %>"></span>
+        <div class="grow"><b class="small"><%= c.product %></b><div class="tiny muted"><%= maskCard(c.last4) %></div></div>
+        <% if (c.status === 'ACTIVE') { %><span class="chip chip-ok">Active</span><% } else if (c.status === 'TEMP_BLOCKED') { %><span class="chip chip-warn">Blocked</span><% } else { %><span class="chip chip-danger">Lost/stolen</span><% } %>
+      </a>
+      <% }) %>
+    </section>
+    <section class="card">
+      <div class="card-head"><h3>Notifications</h3><a class="more small" href="/netbanking/notifications">All <%- ic('arrow-right') %></a></div>
+      <% notes.forEach(function (n) { %>
+      <div class="notif <%= n.read_at ? '' : 'unread' %>"><span class="ni <%= n.kind === 'SECURITY' ? 'sec' : n.kind === 'TXN' ? 'txn' : 'svc' %>"><%- ic(n.kind === 'SECURITY' ? 'shield' : n.kind === 'TXN' ? 'rupee' : 'request', 'ic-sm') %></span>
+        <div class="grow"><b><%= n.title %></b><time><%= fmtDateTime(n.at) %></time></div></div>
+      <% }) %>
+    </section>
+  </div>
+</div>
+<%- include('partials/bottom') %>

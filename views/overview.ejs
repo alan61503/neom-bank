@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <div><div class="eyebrow">Security Operations</div><h1>Security posture</h1>
+    <p class="lead"><%= ORG.name %> · live from the operations database.</p></div>
+  <div class="btn-row"><a class="btn btn-primary" href="/staff/attack"><svg class="ic"><use href="/img/icons.svg#target"></use></svg>Red vs Blue</a><a class="btn" href="/staff/soc"><svg class="ic"><use href="/img/icons.svg#radar"></use></svg>SOC</a><a class="btn" href="/staff/activity"><svg class="ic"><use href="/img/icons.svg#bolt"></use></svg>Live activity</a></div>
+</div>
+<%- include('partials/demo', { section: 'Introduction, §1 organisation profile', what: 'One-glance posture: control score from branch & ATM device hygiene and MFA coverage, the live SOC alert picture, and the risk register before and after treatment.', rubric: RUBRIC.profile }) %>
+
+<a class="card gold mb" id="scoreboard" data-score-url="/staff/api/attack/score" href="/staff/attack">
+  <div class="card-head"><h2>Red vs Blue · live attacks on this server</h2><span class="small">Open scoreboard &rarr;</span></div>
+  <div class="score">
+    <div class="cell"><div class="l">Attacks attempted</div><div class="n" data-k="total.attempted">–</div></div>
+    <div class="cell s-blue"><div class="l">Blocked by defences</div><div class="n" data-k="total.blocked">–</div></div>
+    <div class="cell s-red"><div class="l">Succeeded</div><div class="n" data-k="total.succeeded">–</div></div>
+  </div>
+  <div class="scorebar" aria-hidden="true"><span class="sb-blue" data-bar="total.blocked" data-of="total.attempted"></span><span class="sb-red" data-bar="total.succeeded" data-of="total.attempted"></span></div>
+</a>
+
+<div class="grid g3">
+  <div class="card"><div class="chart-row"><%- svg.gauge(p.composite, { label: 'Control posture', size: 170 }) %></div>
+    <p class="small muted">branch &amp; ATM device hygiene <%= p.iotAvg %> · admin/DPO MFA <%= p.mfaPct %></p></div>
+  <div class="card"><div class="kpi k-crit"><span class="kpi-lbl">Open SOC alerts</span><span class="kpi-num" id="open-count"><%= openAlerts %></span>
+    <span class="kpi-sub">MTTA <%= mtta != null ? mtta + ' min' : '—' %> · <%= blocks %> dynamic block(s)</span></div>
+    <ul class="feed mt" id="mini-feed"><% recentAlerts.forEach(function (a) { %><li><span class="t"><%= ago(a.at) %></span><span class="sev-<%= a.severity %>"><%= a.severity.toUpperCase() %> <%= a.rule %></span></li><% }); %>
+      <% if (!recentAlerts.length) { %><li id="mini-empty"><span class="t">—</span><span class="muted">No alerts.</span></li><% } %></ul></div>
+  <div class="card"><div class="card-head"><h2>Risk bands today</h2><a class="small" href="/staff/risks">Register &rarr;</a></div>
+    <div class="chart-row"><%- svg.donut(bandsBefore.map(function (b) { return { label: b.b, value: b.n, cls: 'c-' + b.b.toLowerCase() }; }), { center: String(risks.length), sub: 'risks' }) %>
+      <div class="legend"><% bandsBefore.forEach(function (b) { %><span class="c-<%= b.b.toLowerCase() %>"><%= b.b %>: <%= b.n %></span><% }); %></div></div></div>
+</div>
+
+<div class="grid g2 mt">
+  <div class="card"><div class="card-head"><h2>Inherent vs residual risk</h2><a class="small" href="/staff/risks?view=residual">Heat map &rarr;</a></div>
+    <%- svg.beforeAfter(['Critical', 'High', 'Medium', 'Low'].map(function (b) { var bi = bandsBefore.find(function (x) { return x.b === b; }).n; var br = bandsResidual.find(function (x) { return x.b === b; }).n; return { label: b, a: bi, b: br, cls: 'c-' + b.toLowerCase() }; })) %>
+    <p class="small muted">Exposure <b><%= exposure %></b> → residual <b><%= residual %></b> · solid = inherent, faded = residual after controls</p></div>
+  <div class="card"><div class="card-head"><h2>Alerts by severity (24 h)</h2><a class="small" href="/staff/soc">SOC &rarr;</a></div>
+    <%- svg.hbars([['critical', 'c-critical'], ['high', 'c-high'], ['medium', 'c-medium'], ['low', 'c-low']].map(function (s) { return { label: s[0], value: sev[s[0]], cls: s[1] }; }), { width: 340, labelW: 80 }) %>
+    <div class="grid g3 mt small"><div><b><%= fwRules %></b><br><span class="muted">firewall rules</span></div><div><b><%= vlans %></b><br><span class="muted">VLANs</span></div><div><b><%= zones %></b><br><span class="muted">trust zones</span></div></div></div>
+</div>
+
+<div class="grid g-side mt">
+  <div class="card"><div class="card-head"><h2>Top risks</h2><span class="small muted">inherent L×I → residual</span></div>
+    <table class="tbl"><thead><tr><th>ID</th><th>Scenario</th><th>Score</th><th>Residual</th></tr></thead><tbody>
+      <% risks.slice().sort(function (a, b) { return b.score - a.score; }).slice(0, 6).forEach(function (r) { %>
+        <tr><td><a href="/staff/risks?pov=compare&id=<%= r.id %>"><b><%= r.id %></b></a></td><td class="small"><%= r.scenario %></td>
+          <td><span class="pill band-<%= r.band.toLowerCase() %>"><%= r.score %> <%= r.band %></span></td><td><span class="pill band-<%= r.rband.toLowerCase() %>"><%= r.rscore %></span></td></tr>
+      <% }); %></tbody></table></div>
+  <div class="card"><div class="card-head"><h2>NIST CSF 2.0 coverage</h2></div>
+    <table class="tbl compact"><tbody><% nist.forEach(function (n) { %><tr><td><b><%= n.fn %></b></td><td class="small"><%= n.where %></td></tr><% }); %></tbody></table></div>
+</div>
+
+<div class="card mt"><div class="card-head"><h2>Recent activity</h2><a class="small" href="/staff/audit">Hash-chained audit log &rarr;</a></div>
+  <table class="tbl compact"><thead><tr><th>#</th><th>When</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead><tbody>
+    <% audit.forEach(function (a) { %><tr><td class="mono small"><%= a.id %></td><td class="small nowrap"><%= ago(a.at) %></td><td><%= a.actor %></td><td class="mono small"><%= a.action %></td><td class="small"><%= a.detail %></td></tr><% }); %>
+  </tbody></table></div>
+<%- include('partials/footer', { scripts: ['soc', 'attack'] }) %>

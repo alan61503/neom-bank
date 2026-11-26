@@ -1,0 +1,40 @@
+<% const seg = typeof segment !== 'undefined' ? segment : 'personal'; const here = typeof active !== 'undefined' ? active : ''; %>
+<div class="util-bar">
+  <div class="wrap">
+    <nav class="util-seg" aria-label="Customer segment">
+      <a href="/" class="<%= seg === 'personal' ? 'on' : '' %>">Personal</a>
+      <a href="/business" class="<%= seg === 'business' ? 'on' : '' %>">Business</a>
+      <a href="/nri" class="<%= seg === 'nri' ? 'on' : '' %>">NRI</a>
+    </nav>
+    <div class="util-links">
+      <a href="tel:18002666366"><%- ic('phone') %> <%= BANK.care %></a>
+      <a href="/branches" class="hide-sm"><%- ic('pin') %> Locate branch</a>
+      <a href="/rates" class="hide-sm"><%- ic('percent') %> Interest rates</a>
+      <a href="/security-centre" class="hide-sm"><%- ic('shield') %> Security centre</a>
+    </div>
+  </div>
+</div>
+<header class="site-head" id="sitehead">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Neom Bank home"><img src="/img/bank/logo-light.svg" alt="Neom Bank" width="186" height="38"></a>
+    <nav class="mainnav" id="mainnav" aria-label="Main">
+      <% NAVMENU.forEach(function (g) { %>
+      <div class="mn">
+        <button type="button" aria-haspopup="true" class="<%= here === g.label ? 'on' : '' %>"><%= g.label %> <%- ic('chevron-down') %></button>
+        <div class="mega">
+          <% g.items.forEach(function (it) { %>
+          <a href="<%= it[0] %>"><%- ic(it[3]) %><div><strong><%= it[1] %></strong><span><%= it[2] %></span></div></a>
+          <% }) %>
+        </div>
+      </div>
+      <% }) %>
+      <div class="mn"><a href="/rates" class="<%= here === 'Rates' ? 'on' : '' %>">Rates</a></div>
+      <div class="mn"><a href="/contact" class="<%= here === 'Help' ? 'on' : '' %>">Help</a></div>
+    </nav>
+    <div class="head-actions">
+      <a class="btn btn-on-dark btn-sm" href="/savings-account">Open account</a>
+      <a class="btn btn-gold" href="/netbanking/login"><%- ic('lock') %> Login</a>
+    </div>
+    <button class="navtoggle" type="button" id="navtoggle" aria-controls="mainnav" aria-expanded="false" aria-label="Menu"><%- ic('menu') %></button>
+  </div>
+</header>

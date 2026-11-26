@@ -1,0 +1,8 @@
+<%- include('partials/header') %>
+<div class="card">
+  <div class="eyebrow">Notice</div>
+  <h1><%= title %></h1>
+  <p class="muted"><%= message %></p>
+  <div class="btn-row mt"><a class="btn btn-primary" href="/staff">&larr; Dashboard</a><% if (!user) { %><a class="btn" href="/staff/login">Sign in</a><% } %></div>
+</div>
+<%- include('partials/footer') %>

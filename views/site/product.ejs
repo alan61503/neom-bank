@@ -1,0 +1,133 @@
+<%- include('partials/head', { title: p.title, desc: p.lead }) %>
+<%- include('partials/header', { segment: segment, active: p.crumb }) %>
+<main id="main">
+  <section class="phero">
+    <div class="wrap phero-grid">
+      <div>
+        <div class="crumbs"><a href="/">Home</a> / <%= p.crumb %></div>
+        <h1><%= p.title %></h1>
+        <p class="lead"><%= p.lead %></p>
+        <div class="figs"><% p.figs.forEach(function (f) { %><div class="fig"><b><%= f[0] %></b><span><%= f[1] %></span></div><% }) %></div>
+      </div>
+      <div class="actions"><a class="btn btn-gold btn-lg" href="<%= p.cta[1] %>"><%= p.cta[0] %> <%- ic('arrow-right') %></a></div>
+    </div>
+  </section>
+  <nav class="subnav" aria-label="On this page"><div class="wrap">
+    <% if (p.variants || p.loanCards) { %><a href="#variants">Compare</a><% } %>
+    <% if (p.rateTable) { %><a href="#rates">Rates</a><% } %>
+    <% if (p.calc) { %><a href="#<%= p.calc === 'emi' ? 'emi' : 'calc' %>">Calculator</a><% } %>
+    <a href="#features">Features</a><a href="#fees">Fees &amp; charges</a><a href="#eligibility">Eligibility</a><a href="#faqs">FAQs</a>
+  </div></nav>
+
+  <% if (p.variants) { %>
+  <section class="section-tight" id="variants">
+    <div class="wrap">
+      <div class="grid-3">
+        <% p.variants.forEach(function (v, i) { %>
+        <div class="pcard" <% if (v.id) { %>id="<%= v.id %>"<% } %>>
+          <% if (p.showCards) { %>
+          <div class="bankcard <%= i === 0 ? '' : i === 1 ? 'slate' : 'gold' %>">
+            <div class="bc-top"><span class="bc-brand"><img src="/img/bank/mark.svg" alt=""> Neom Bank</span><span class="bc-type"><%= v.name.replace(' Card', '') %></span></div>
+            <span class="bc-chip"></span><div class="bc-num">•••• •••• •••• ••••</div>
+            <div class="bc-foot"><div><small>Card holder</small><b>YOUR NAME</b></div><div><small>Valid thru</small><b>MM/YY</b></div></div>
+          </div>
+          <div class="sp16"></div>
+          <% } else { %><span class="pi"><%- ic(p.icon) %></span><% } %>
+          <h3><%= v.name %></h3>
+          <div class="pfig"><%= v.fig %> <small><%= v.unit %></small></div>
+          <ul><% v.points.forEach(function (pt) { %><li><%- ic('check') %> <%= pt %></li><% }) %></ul>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (p.loanCards) { %>
+  <section class="section-tight" id="variants">
+    <div class="wrap">
+      <div class="grid-4">
+        <% loanList.forEach(function (l) { %>
+        <div class="pcard" id="<%= l.key %>">
+          <span class="pi"><%- ic(l.key === 'home' ? 'home-loan' : l.key === 'car' ? 'car' : l.key === 'gold' ? 'gift' : 'rupee') %></span>
+          <h3><%= l.name %></h3>
+          <div class="pfig"><%= pct(l.fromBps) %> <small>– <%= pct(l.toBps) %> p.a.</small></div>
+          <ul><li><%- ic('check') %> Up to <%= l.maxTenureYears %> year<%= l.maxTenureYears > 1 ? 's' : '' %></li><li><%- ic('check') %> Fee: <%= l.fee %></li></ul>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (p.rateTable) { %>
+  <section class="section-tight" id="rates">
+    <div class="wrap">
+      <div class="section-head"><div><h2>FD interest rates</h2><p>Below ₹3 crore · effective <%= rates.EFFECTIVE %></p></div></div>
+      <%- include('partials/fdtable') %>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (p.calc === 'fd') { %>
+  <section class="section-tight" id="calc">
+    <div class="wrap"><%- include('partials/calc-fd') %></div>
+  </section>
+  <% } %>
+  <% if (p.calc === 'emi') { %>
+  <section class="section-tight" id="emi">
+    <div class="wrap"><%- include('partials/calc-emi') %></div>
+  </section>
+  <% } %>
+
+  <section class="section-tight" id="features">
+    <div class="wrap">
+      <div class="section-head"><div><hr class="rule-gold"><h2>Features</h2></div></div>
+      <div class="feats <%= p.features.length === 4 ? 'feats-4' : '' %>">
+        <% p.features.forEach(function (f) { %><div class="feat"><span class="fi"><%- ic(f[0]) %></span><div><b><%= f[1] %></b><span><%= f[2] %></span></div></div><% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="fees">
+    <div class="wrap">
+      <div class="section-head"><div><hr class="rule-gold"><h2>Fees &amp; charges</h2></div></div>
+      <div class="card table-wrap">
+        <table class="table"><thead><tr><th>Service</th><th>Charge</th></tr></thead>
+          <tbody><% p.fees.forEach(function (f) { %><tr><td><%= f[0] %></td><td class="strong"><%= f[1] %></td></tr><% }) %></tbody>
+        </table>
+      </div>
+      <p class="tiny muted sp-top">GST at 18% applies to all charges where stated. Charges are reviewed periodically and published here before they take effect.</p>
+    </div>
+  </section>
+
+  <section class="section-tight" id="eligibility">
+    <div class="wrap grid-2">
+      <div class="card card-pad"><h3 class="mb">Who can apply</h3><ul class="ticks"><% p.eligibility.forEach(function (e) { %><li><%- ic('check') %> <%= e %></li><% }) %></ul></div>
+      <div class="card card-pad"><h3 class="mb">Documents</h3><ul class="ticks"><% p.documents.forEach(function (e) { %><li><%- ic('doc') %> <%= e %></li><% }) %></ul></div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="faqs">
+    <div class="wrap">
+      <div class="section-head"><div><hr class="rule-gold"><h2>FAQs</h2></div></div>
+      <div class="faq">
+        <% p.faqs.forEach(function (f, i) { %>
+        <details <%= i === 0 ? 'open' : '' %>><summary><%= f[0] %> <%- ic('chevron-down') %></summary><div><%= f[1] %></div></details>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="advisory">
+        <span class="adv-ic"><%- ic(p.icon) %></span>
+        <div><h3><%= p.cta[0] %></h3><p class="muted small">Or call <%= BANK.care %>, 24×7.</p></div>
+        <a class="btn btn-gold" href="<%= p.cta[1] %>"><%= p.cta[0] %></a>
+      </div>
+    </div>
+  </section>
+  <div class="section-tight"></div>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,60 @@
+/* SQL-injection live database console — scoped styles for /staff/lab/sqli only.
+   Navy / gold / white bank look, reusing the shared CSS variables from styles.css.
+   No shared selectors are redefined here. */
+
+/* ---- live detection / db "live" dots ---------------------------------------- */
+#db-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 4px; vertical-align: middle; animation: sqli-pulse 1.8s ease-in-out infinite; }
+@keyframes sqli-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ---- before -> after -------------------------------------------------------- */
+.ba { display: flex; align-items: stretch; gap: 10px; }
+.ba-col { flex: 1; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px; background: var(--panel-2); }
+.ba-before { border-left: 4px solid var(--blue); }
+.ba-after { border-left: 4px solid var(--ok); }
+.ba-after.hit { border-left-color: var(--danger); background: var(--danger-50); }
+.ba-head { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
+.ba-note { font-weight: 700; color: var(--ink); }
+.ba-after.hit .ba-note { color: var(--danger); }
+.ba-arrow { align-self: center; font-size: 20px; color: var(--muted); font-weight: 700; }
+
+/* ---- live database panel ---------------------------------------------------- */
+.db-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+.db-table { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
+.db-table-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--navy); color: #fff; }
+.db-table-head b { color: var(--gold-200); }
+.db-table .table-wrap { max-height: 260px; overflow: auto; }
+.db-table table { width: 100%; }
+.db-table th { position: sticky; top: 0; background: var(--panel-2); z-index: 1; }
+
+/* sensitive columns an attacker is after */
+.sens { color: var(--danger); }
+th.sens { color: var(--danger); }
+td.sens { color: var(--danger); background: rgba(180, 35, 24, .04); }
+
+/* hidden/internal rows that only an injection can reach */
+tr.row-internal td { background: var(--gold-50); }
+tr.row-internal td:first-child::before { content: "\1F512\00A0"; }
+
+/* flash the exact rows an attack just pulled out of THIS database */
+tr.row-hit td { animation: sqli-flash 2.4s ease-out; }
+@keyframes sqli-flash {
+  0% { background: var(--danger); color: #fff; }
+  30% { background: #F7B3AC; color: var(--ink); }
+  100% { background: transparent; color: inherit; }
+}
+tr.row-hit { outline: 2px solid var(--danger); outline-offset: -2px; }
+
+/* ---- read-only query console ------------------------------------------------ */
+.query-chips { margin-top: 8px; }
+.query-box { display: flex; flex-direction: column; gap: 8px; }
+#qbox { width: 100%; box-sizing: border-box; resize: vertical; border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 10px 12px; background: var(--navy-900); color: #E9F0F8; font-size: 13px; line-height: 1.5; }
+#qbox:focus { outline: none; box-shadow: var(--focus); border-color: var(--gold); }
+#query-result .table-wrap { max-height: 340px; overflow: auto; }
+#query-meta { font-weight: 600; }
+
+/* ---- responsive ------------------------------------------------------------- */
+@media (max-width: 860px) {
+  .db-grid { grid-template-columns: 1fr; }
+  .ba { flex-direction: column; }
+  .ba-arrow { transform: rotate(90deg); }
+}

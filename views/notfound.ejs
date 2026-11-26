@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Neom Bank</title>
+  <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="plain-page">
+  <main class="plain-card">
+    <img class="plain-logo" src="/img/bank/logo.svg" alt="Neom Bank" width="148" height="36">
+    <h1><%= title %></h1>
+    <p class="muted">The page you asked for is not available. Check the address, or return to the home page.</p>
+    <p><a class="btn btn-primary" href="/">Neom Bank home</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<%- include('partials/head', { title: 'Grievance Redressal', desc: 'How to raise and escalate a complaint with Neom Bank.' }) %>
+<%- include('partials/header', { segment: 'personal', active: 'Help' }) %>
+<main id="main">
+  <section class="phero"><div class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / Grievance redressal</div>
+    <h1>Grievance redressal</h1>
+    <p class="lead">Three levels. Clear timelines. A reference number at every step.</p>
+  </div></section>
+  <section class="section-tight"><div class="wrap stack-lg">
+    <div class="levels">
+      <div class="level"><span class="lv">1</span><h3>Branch or customer care</h3><p class="small muted"><%= BANK.care %> · <%= BANK.careEmail %></p><p class="small sp-top"><b>Response: 7 working days</b></p></div>
+      <div class="level"><span class="lv">2</span><h3>Grievance Redressal Officer</h3><p class="small muted"><%= BANK.grievanceEmail %></p><p class="small sp-top"><b>Response: 10 working days</b></p></div>
+      <div class="level"><span class="lv">3</span><h3>Principal Nodal Officer</h3><p class="small muted">Principal Nodal Officer, <%= BANK.headOffice %></p><p class="small sp-top"><b>Response: 15 working days</b></p></div>
+    </div>
+    <div class="card table-wrap"><table class="table">
+      <thead><tr><th>Complaint type</th><th>Resolution target</th></tr></thead>
+      <tbody>
+        <tr><td>Failed ATM withdrawal, amount debited</td><td class="strong">Reversal within 5 days</td></tr>
+        <tr><td>Failed transfer, amount debited</td><td class="strong">Reversal within 1 working day</td></tr>
+        <tr><td>Unauthorised card transaction</td><td class="strong">Card blocked at once; credit decision within 10 working days</td></tr>
+        <tr><td>Account or service charges</td><td class="strong">7 working days</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted">Include your Customer ID (never your password or OTP), the date and amount, and the transaction reference.</p>
+  </div></section>
+  <div class="section-tight"></div>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,74 @@
+<%- include('partials/header') %>
+<%
+  function pct(a, b) { return b ? Math.round((a / b) * 100) : 0; }
+  function board(key, label, d) { return { key: key, label: label, d: d }; }
+  var boards = [board('phishing', 'Phishing', s.phishing), board('sqli', 'SQL injection', s.sqli), board('brute', 'Brute force & stuffing', s.brute)];
+%>
+<div class="page-head"><div><div class="eyebrow">Red team exercise</div><h1>Red team vs blue team</h1>
+  <p class="lead">Live attacks against this server. Counters update as requests land.</p></div>
+  <div class="btn-row"><span class="dot live" id="score-live"></span><span class="small muted" id="score-at">live</span><a class="btn" href="/staff/activity"><svg class="ic"><use href="/img/icons.svg#bolt"></use></svg>Live activity</a></div></div>
+<%- include('partials/demo', { section: '§2 red/blue risk view; §3.7 detection; §4.1 phishing; §4.2–4.3 web attacks', what: 'One scoreboard for the three live attacks, computed from the audit log, alert table and mailbox rows on this server.', rubric: RUBRIC.risk }) %>
+
+<div class="card gold" id="scoreboard" data-score-url="/staff/api/attack/score">
+  <div class="card-head"><h2>Scoreboard</h2><span class="small muted"><span id="open-alerts"><%= s.openAlerts %></span> open SOC alerts</span></div>
+  <div class="score">
+    <div class="cell"><div class="l">Attacks attempted</div><div class="n" data-k="total.attempted"><%= s.total.attempted %></div></div>
+    <div class="cell s-blue"><div class="l">Blocked by defences</div><div class="n" data-k="total.blocked"><%= s.total.blocked %></div></div>
+    <div class="cell s-red"><div class="l">Succeeded</div><div class="n" data-k="total.succeeded"><%= s.total.succeeded %></div></div>
+  </div>
+  <div class="scorebar" aria-hidden="true"><span class="sb-blue" data-bar="total.blocked" data-of="total.attempted"></span><span class="sb-red" data-bar="total.succeeded" data-of="total.attempted"></span></div>
+</div>
+
+<div class="grid g3 mt">
+  <div class="card demo-card">
+    <div class="demo-top"><span class="demo-ic"><svg class="ic"><use href="/img/icons.svg#hook"></use></svg></span><div><h2>Phishing</h2><span class="small muted">Lure to staff mailboxes</span></div></div>
+    <div class="flow"><span>Lure</span><i>&rarr;</i><span>Gateway</span><i>&rarr;</i><span>Inbox</span><i>&rarr;</i><span>Click</span><i>&rarr;</i><span>Login page</span><i>&rarr;</i><span>Report</span></div>
+    <div class="score">
+      <div class="cell"><div class="l">Sent</div><div class="n" data-k="phishing.attempted"><%= s.phishing.attempted %></div></div>
+      <div class="cell s-blue"><div class="l">Stopped</div><div class="n" data-k="phishing.blocked"><%= s.phishing.blocked %></div></div>
+      <div class="cell s-red"><div class="l">Creds typed</div><div class="n" data-k="phishing.succeeded"><%= s.phishing.succeeded %></div></div>
+    </div>
+    <div class="defence <%= s.defences.phishControls ? 'on' : 'off' %>"><svg class="ic"><use href="/img/icons.svg#shield"></use></svg><div><b>Email defences</b><span>DMARC, gateway score, banners, URL check</span></div><span class="state <%= s.defences.phishControls ? 'on' : 'off' %>" data-def="phishControls"><%= s.defences.phishControls ? 'ON' : 'OFF' %></span></div>
+    <div class="btn-row"><a class="btn btn-danger" href="/staff/phish"><svg class="ic"><use href="/img/icons.svg#play"></use></svg>Run attack</a><a class="btn" href="/staff/phish/mailbox">Victim mailbox</a></div>
+  </div>
+
+  <div class="card demo-card">
+    <div class="demo-top"><span class="demo-ic"><svg class="ic"><use href="/img/icons.svg#bug"></use></svg></span><div><h2>SQL injection</h2><span class="small muted">NetBanking pre-release build</span></div></div>
+    <div class="flow"><span>Attacker</span><i>&rarr;</i><span>Firewall</span><i>&rarr;</i><span>IDS</span><i>&rarr;</i><span>WAF</span><i>&rarr;</i><span>App</span><i>&rarr;</i><span>Database</span></div>
+    <div class="score">
+      <div class="cell"><div class="l">Requests</div><div class="n" data-k="sqli.attempted"><%= s.sqli.attempted %></div></div>
+      <div class="cell s-blue"><div class="l">Stopped</div><div class="n" data-k="sqli.blocked"><%= s.sqli.blocked %></div></div>
+      <div class="cell s-red"><div class="l">Data leaked</div><div class="n" data-k="sqli.succeeded"><%= s.sqli.succeeded %></div></div>
+    </div>
+    <div class="defence <%= s.defences.sqliBuild === 'patched' || s.defences.sqliWaf || s.defences.attackerBlocked ? 'on' : 'off' %>"><svg class="ic"><use href="/img/icons.svg#shield"></use></svg><div><b>Build <span data-def="sqliBuild"><%= s.defences.sqliBuild %></span></b><span>WAF <span data-def="sqliWaf"><%= s.defences.sqliWaf ? 'on' : 'off' %></span> · attacker IP <span data-def="attackerBlocked"><%= s.defences.attackerBlocked ? 'blocked' : 'allowed' %></span></span></div><span></span></div>
+    <div class="btn-row"><a class="btn btn-danger" href="/staff/lab/sqli"><svg class="ic"><use href="/img/icons.svg#play"></use></svg>Run attack</a><span class="small muted mono">npm run demo:sqli</span></div>
+  </div>
+
+  <div class="card demo-card">
+    <div class="demo-top"><span class="demo-ic"><svg class="ic"><use href="/img/icons.svg#key"></use></svg></span><div><h2>Brute force</h2><span class="small muted">Staff login and NetBanking API</span></div></div>
+    <div class="flow"><span>Password guesses</span><i>&rarr;</i><span>Rate limit</span><i>&rarr;</i><span>Lockout</span><i>&rarr;</i><span>IDS</span><i>&rarr;</i><span>Block IP</span></div>
+    <div class="score">
+      <div class="cell"><div class="l">Attempts</div><div class="n" data-k="brute.attempted"><%= s.brute.attempted %></div></div>
+      <div class="cell s-blue"><div class="l">Stopped</div><div class="n" data-k="brute.blocked"><%= s.brute.blocked %></div></div>
+      <div class="cell s-red"><div class="l">Break-ins</div><div class="n" data-k="brute.succeeded"><%= s.brute.succeeded %></div></div>
+    </div>
+    <div class="defence <%= s.defences.lockedAccounts ? 'on' : '' %>"><svg class="ic"><use href="/img/icons.svg#lock"></use></svg><div><b>Lockout after 5 failures</b><span><span data-def="lockedAccounts"><%= s.defences.lockedAccounts %></span> account(s) locked now</span></div><span></span></div>
+    <div class="btn-row"><a class="btn btn-danger" href="/staff/soc"><svg class="ic"><use href="/img/icons.svg#play"></use></svg>Run in SOC</a><span class="small muted mono">npm run demo:bruteforce</span></div>
+  </div>
+</div>
+
+<div class="grid g-side mt">
+  <div class="card"><div class="card-head"><h2>Blocked vs succeeded by attack</h2></div>
+    <div class="stack" id="by-attack">
+      <% boards.forEach(function (b) { %>
+        <div><div class="btn-row small"><b><%= b.label %></b><span class="muted"><span data-k="<%= b.key %>.attempted"><%= b.d.attempted %></span> attempted</span>
+          <span class="badge b-info"><span data-k="<%= b.key %>.blocked"><%= b.d.blocked %></span> blocked</span><span class="badge b-critical"><span data-k="<%= b.key %>.succeeded"><%= b.d.succeeded %></span> succeeded</span></div>
+          <div class="scorebar"><span class="sb-blue" data-bar="<%= b.key %>.blocked" data-of="<%= b.key %>.attempted" data-w="<%= pct(b.d.blocked, b.d.attempted) %>"></span><span class="sb-red" data-bar="<%= b.key %>.succeeded" data-of="<%= b.key %>.attempted" data-w="<%= pct(b.d.succeeded, b.d.attempted) %>"></span></div></div>
+      <% }); %>
+      <div class="legend row small"><span class="c-blue">blocked by a defence</span><span class="c-red">attack succeeded</span><span class="c-muted">no outcome yet (e.g. opened, not clicked)</span></div>
+    </div></div>
+  <div class="card"><div class="card-head"><h2>Latest detections</h2><a class="small" href="/staff/soc">SOC &rarr;</a></div>
+    <ul class="feed"><% recent.forEach(function (a) { %><li><span class="t"><%= ago(a.at) %></span><span class="sev-<%= a.severity %>"><%= a.rule %> <span class="muted mono"><%= a.src_ip || '' %></span></span></li><% }); %>
+      <% if (!recent.length) { %><li><span class="t">—</span><span class="muted">No detections yet.</span></li><% } %></ul></div>
+</div>
+<%- include('partials/footer', { scripts: ['attack'] }) %>

@@ -1,0 +1,8 @@
+<%- include('partials/header') %>
+<div class="outcome o-blue"><svg class="ic"><use href="/img/icons.svg#shield"></use></svg><span class="big">Blocked: suspected phishing site</span><span class="small">Time-of-click URL protection</span></div>
+<div class="card blue">
+  <p><code>login.<%= c.from_addr.split('@')[1] %></code> is a look-alike of <code>neombank.in</code> (gateway score <%= c.score %>/100). The link was rewritten by the email gateway and checked when you clicked it.</p>
+  <p class="small muted">Your click is counted in the campaign results. Nothing was typed or sent.</p>
+  <div class="btn-row mt"><a class="btn btn-blue" href="/staff/phish/mailbox?emp=<%= m.employee_id %>">Back to mailbox and Report phish</a><a class="btn" href="/staff/phish/learn/<%= m.token %>">See the red flags</a></div>
+</div>
+<%- include('partials/footer') %>

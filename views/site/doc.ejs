@@ -1,0 +1,19 @@
+<%- include('partials/head', { title: doc.title, desc: doc.title }) %>
+<%- include('partials/header', { segment: 'personal', active: '' }) %>
+<main id="main">
+  <section class="phero"><div class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / <%= doc.title %></div>
+    <h1><%= doc.title %></h1>
+    <p class="lead">Last updated <%= doc.updated %></p>
+  </div></section>
+  <section class="section-tight"><div class="wrap">
+    <article class="doc card card-pad">
+      <% doc.sections.forEach(function (s) { %>
+      <h2><%= s[0] %></h2>
+      <% if (Array.isArray(s[1])) { %><ul><% s[1].forEach(function (li) { %><li><%= li %></li><% }) %></ul><% } else { %><p><%= s[1] %></p><% } %>
+      <% }) %>
+    </article>
+  </div></section>
+  <div class="section-tight"></div>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,156 @@
+<%- include('partials/head', { title: null }) %>
+<%- include('partials/header', { segment: 'personal' }) %>
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Fixed Deposits</span>
+        <h1>Earn <em><%= pct(featured.bps) %></em> p.a.<br>for 15 months.</h1>
+        <p class="lead">Senior citizens earn <%= pct(featured.bps + rates.SENIOR_EXTRA_BPS) %>. Book online from ₹10,000.</p>
+        <div class="actions">
+          <a class="btn btn-gold btn-lg" href="/netbanking/login">Book an FD <%- ic('arrow-right') %></a>
+          <a class="btn btn-on-dark btn-lg" href="/rates">All rates</a>
+        </div>
+        <ul class="hero-points">
+          <li><%- ic('clock') %> Booked in a minute</li>
+          <li><%- ic('refresh') %> Quarterly compounding</li>
+          <li><%- ic('rupee') %> Loan up to 90% of FD</li>
+        </ul>
+      </div>
+      <div class="ratecard" aria-label="Fixed deposit example">
+        <div class="ratecard-head"><span class="strong">₹5,00,000 grows to</span><span class="chip chip-gold chip-plain">15 months</span></div>
+        <div class="ratecard-body">
+          <div class="big"><%= inr(example.maturity, { decimals: 0 }) %></div>
+          <p class="muted small">Interest earned <b class="cr"><%= inr(example.maturity - example.principal, { decimals: 0 }) %></b> at <%= pct(featured.bps) %> p.a.</p>
+          <svg class="growth-svg" viewBox="0 0 300 110" preserveAspectRatio="none" role="img" aria-label="Deposit value by quarter">
+            <% example.bars.forEach(function (b, i) { const h = 18 + 84 * b.frac; %>
+            <rect x="<%= 6 + i * 59 %>" y="<%= (106 - h).toFixed(1) %>" width="46" height="<%= h.toFixed(1) %>" rx="4" fill="<%= i === example.bars.length - 1 ? '#C9A227' : '#DCE6F3' %>"/>
+            <% }) %>
+            <line x1="0" x2="300" y1="106.5" y2="106.5" stroke="#E2E8F0"/>
+          </svg>
+          <div class="growth-labels"><% example.bars.forEach(function (b) { %><span><%= b.label %></span><% }) %></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tiles" aria-label="Quick links">
+    <div class="wrap">
+      <div class="tiles-grid">
+        <a class="tile" href="/savings-account"><span class="ti"><%- ic('wallet') %></span>Open savings account</a>
+        <a class="tile" href="/rates#fd"><span class="ti"><%- ic('percent') %></span>FD rates</a>
+        <a class="tile" href="/netbanking/login"><span class="ti"><%- ic('bill') %></span>Pay credit card bill</a>
+        <a class="tile" href="/netbanking/login"><span class="ti"><%- ic('lock') %></span>Block a card</a>
+        <a class="tile" href="/loans#emi"><span class="ti"><%- ic('calc') %></span>EMI calculator</a>
+        <a class="tile" href="/branches"><span class="ti"><%- ic('pin') %></span>Locate branch</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="section-head">
+        <div><h2>Today’s rates</h2><p>Effective <%= rates.EFFECTIVE %></p></div>
+        <a class="more" href="/rates">Full rate card <%- ic('arrow-right') %></a>
+      </div>
+      <div class="ratestrip">
+        <div><div class="rs-label">Savings account</div><div class="rs-val"><%= pct(rates.SAVINGS[1].bps) %> <small>p.a.</small></div><div class="rs-sub">Above ₹10 lakh</div></div>
+        <div class="rs-feature"><div class="rs-label">Fixed deposit</div><div class="rs-val"><%= pct(featured.bps) %> <small>p.a.</small></div><div class="rs-sub">15 months – 2 years</div></div>
+        <div><div class="rs-label">Senior citizen FD</div><div class="rs-val"><%= pct(featured.bps + rates.SENIOR_EXTRA_BPS) %> <small>p.a.</small></div><div class="rs-sub">15 months – 2 years</div></div>
+        <div><div class="rs-label">Home loan</div><div class="rs-val"><%= pct(loans.home.fromBps) %> <small>p.a.</small></div><div class="rs-sub">Starting rate</div></div>
+        <div><div class="rs-label">Personal loan</div><div class="rs-val"><%= pct(loans.personal.fromBps) %> <small>p.a.</small></div><div class="rs-sub">Starting rate</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><hr class="rule-gold"><h2>Products</h2></div></div>
+      <div class="grid-4">
+        <div class="pcard">
+          <span class="pi"><%- ic('wallet') %></span><h3>Accounts</h3>
+          <div class="pfig"><%= pct(rates.SAVINGS[1].bps) %> <small>p.a.</small></div>
+          <ul><li><%- ic('check') %> Free NEFT &amp; IMPS</li><li><%- ic('check') %> Zero-balance salary</li><li><%- ic('check') %> Business current</li></ul>
+          <div class="pfoot"><a class="more" href="/savings-account">Savings <%- ic('arrow-right') %></a><a class="more" href="/current-account">Current</a></div>
+        </div>
+        <div class="pcard">
+          <span class="pi"><%- ic('card') %></span><h3>Cards</h3>
+          <div class="pfig">50 <small>days interest-free</small></div>
+          <ul><li><%- ic('check') %> Contactless</li><li><%- ic('check') %> Block &amp; limits online</li><li><%- ic('check') %> Reward points</li></ul>
+          <div class="pfoot"><a class="more" href="/cards">Compare cards <%- ic('arrow-right') %></a></div>
+        </div>
+        <div class="pcard">
+          <span class="pi"><%- ic('home-loan') %></span><h3>Loans</h3>
+          <div class="pfig"><%= pct(loans.home.fromBps) %> <small>p.a. home loan</small></div>
+          <ul><li><%- ic('check') %> Nil prepayment (floating)</li><li><%- ic('check') %> Up to 30 years</li><li><%- ic('check') %> Car &amp; personal loans</li></ul>
+          <div class="pfoot"><a class="more" href="/loans">Loans <%- ic('arrow-right') %></a><a class="more" href="/loans#emi">EMI</a></div>
+        </div>
+        <div class="pcard">
+          <span class="pi"><%- ic('deposit') %></span><h3>Deposits</h3>
+          <div class="pfig"><%= pct(featured.bps) %> <small>p.a.</small></div>
+          <ul><li><%- ic('check') %> From ₹10,000</li><li><%- ic('check') %> 7 days – 10 years</li><li><%- ic('check') %> +0.50% for seniors</li></ul>
+          <div class="pfoot"><a class="more" href="/deposits">Deposits <%- ic('arrow-right') %></a><a class="more" href="/deposits#calc">Calculator</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band-navy">
+    <div class="wrap grid-2">
+      <div class="stack">
+        <span class="eyebrow">Cards</span>
+        <h2>Your card. Your rules.</h2>
+        <div class="grid-2">
+          <div class="row"><span class="tile-ic"><%- ic('lock', 'ic-lg') %></span><span>Block &amp; unblock</span></div>
+          <div class="row"><span class="tile-ic"><%- ic('atm', 'ic-lg') %></span><span>ATM / POS limits</span></div>
+          <div class="row"><span class="tile-ic"><%- ic('globe', 'ic-lg') %></span><span>International on / off</span></div>
+          <div class="row"><span class="tile-ic"><%- ic('wifi', 'ic-lg') %></span><span>Contactless on / off</span></div>
+        </div>
+        <div class="actions"><a class="btn btn-gold" href="/cards">Explore cards</a><a class="btn btn-on-dark" href="/netbanking/login">Manage in net banking</a></div>
+      </div>
+      <div class="card-stage">
+        <div class="bankcard gold">
+          <div class="bc-top"><span class="bc-brand"><img src="/img/bank/mark.svg" alt=""> Neom Bank</span><span class="bc-type">Signature Credit</span></div>
+          <span class="bc-chip"></span>
+          <div class="bc-num">•••• •••• •••• 4821</div>
+          <div class="bc-foot"><div><small>Card holder</small><b>A IYER</b></div><div><small>Valid thru</small><b>08/29</b></div></div>
+        </div>
+        <div class="bankcard">
+          <div class="bc-top"><span class="bc-brand"><img src="/img/bank/mark.svg" alt=""> Neom Bank</span><span class="bc-type">Platinum Debit</span></div>
+          <span class="bc-chip"></span>
+          <div class="bc-num">•••• •••• •••• 3307</div>
+          <div class="bc-foot"><div><small>Card holder</small><b>A IYER</b></div><div><small>Valid thru</small><b>11/28</b></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><hr class="rule-gold"><h2>Net banking, 24×7</h2></div><a class="btn btn-navy" href="/netbanking/login"><%- ic('lock') %> Login</a></div>
+      <div class="feats">
+        <div class="feat"><span class="fi"><%- ic('transfer') %></span><div><b>Transfer</b><span>Neom, NEFT and IMPS</span></div></div>
+        <div class="feat"><span class="fi"><%- ic('bill') %></span><div><b>Pay bills</b><span>Power, mobile, broadband</span></div></div>
+        <div class="feat"><span class="fi"><%- ic('deposit') %></span><div><b>Book FDs</b><span>Open and close online</span></div></div>
+        <div class="feat"><span class="fi"><%- ic('card') %></span><div><b>Card controls</b><span>Block, limits, channels</span></div></div>
+        <div class="feat"><span class="fi"><%- ic('doc') %></span><div><b>Statements</b><span>Search and download</span></div></div>
+        <div class="feat"><span class="fi"><%- ic('chequebook') %></span><div><b>Cheque services</b><span>Order book, stop cheque</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="advisory">
+        <span class="adv-ic"><%- ic('shield') %></span>
+        <div>
+          <h3>Neom Bank will never ask for your password, OTP or card PIN.</h3>
+          <div class="never"><span><%- ic('x', 'ic-sm') %> Password</span><span><%- ic('x', 'ic-sm') %> OTP</span><span><%- ic('x', 'ic-sm') %> Card PIN</span><span><%- ic('x', 'ic-sm') %> CVV</span></div>
+        </div>
+        <a class="btn btn-line" href="/security-centre">Report fraud</a>
+      </div>
+    </div>
+  </section>
+  <div class="section-tight"></div>
+</main>
+<%- include('partials/footer') %>

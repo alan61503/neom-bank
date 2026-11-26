@@ -1,0 +1,39 @@
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <img src="/img/bank/logo-light.svg" alt="Neom Bank" width="176" height="36">
+        <div class="foot-safe"><%- ic('shield') %><span>We never ask for your password, OTP, CVV or card PIN.</span></div>
+        <div class="foot-care">
+          <a href="tel:18002666366"><%- ic('phone') %> <%= BANK.care %> <span class="muted small">(toll-free, 24×7)</span></a>
+          <a href="mailto:<%= BANK.careEmail %>"><%- ic('mail') %> <%= BANK.careEmail %></a>
+        </div>
+      </div>
+      <div>
+        <h4>Accounts</h4>
+        <ul><li><a href="/savings-account">Savings account</a></li><li><a href="/salary-account">Salary account</a></li><li><a href="/current-account">Current account</a></li><li><a href="/nri">NRI accounts</a></li></ul>
+      </div>
+      <div>
+        <h4>Borrow &amp; save</h4>
+        <ul><li><a href="/loans#home">Home loan</a></li><li><a href="/loans#personal">Personal loan</a></li><li><a href="/cards">Cards</a></li><li><a href="/deposits">Fixed deposits</a></li><li><a href="/rates">Interest rates</a></li></ul>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <ul><li><a href="/contact">Contact us</a></li><li><a href="/branches">Branches &amp; IFSC</a></li><li><a href="/security-centre">Report fraud</a></li><li><a href="/grievance">Grievance redressal</a></li></ul>
+      </div>
+      <div>
+        <h4>About</h4>
+        <ul><li><a href="/about">About Neom Bank</a></li><li><a href="/privacy-policy">Privacy policy</a></li><li><a href="/terms">Terms &amp; conditions</a></li><li><a href="/netbanking/login">Net banking</a></li></ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 <%= BANK.legal %> · <%= BANK.headOffice %></span>
+      <nav aria-label="Legal">
+        <a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a><a href="/grievance">Grievance</a>
+        <a class="emp-link" href="/staff/login"><%- ic('key', 'ic-sm') %> Employee login</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

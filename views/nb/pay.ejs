@@ -1,0 +1,102 @@
+<%- include('partials/top') %>
+<div class="pagehead"><div><h1>Transfer money</h1></div><a class="btn btn-line" href="/netbanking/payees/new"><%- ic('plus') %> Add payee</a></div>
+<%- include('partials/steps', { step: 0 }) %>
+<nav class="type-pick" aria-label="Transfer type">
+  <a href="/netbanking/pay?type=own" class="<%= type === 'own' ? 'on' : '' %>"><span class="tp-i"><%- ic('refresh') %></span><b>Own accounts</b><span>Between your Neom accounts</span></a>
+  <a href="/netbanking/pay?type=neom" class="<%= type === 'neom' ? 'on' : '' %>"><span class="tp-i"><%- ic('zap') %></span><b>Neom Bank account</b><span>Instant, 24×7</span></a>
+  <a href="/netbanking/pay?type=other" class="<%= type === 'other' ? 'on' : '' %>"><span class="tp-i"><%- ic('building') %></span><b>Other bank</b><span>IMPS or NEFT</span></a>
+  <a href="/netbanking/bills"><span class="tp-i"><%- ic('bill') %></span><b>Bills &amp; cards</b><span>Electricity, mobile, card</span></a>
+</nav>
+
+<div class="flow sp-top-16">
+  <form class="card" method="post" action="/netbanking/pay" novalidate data-busy>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="type" value="<%= type %>">
+    <div class="card-body stack">
+      <% if (error) { %><div class="alert alert-err" role="alert"><%- ic('alert') %><div><%= error %></div></div><% } %>
+      <div class="field">
+        <label for="from">From</label>
+        <select class="select" id="from" name="fromAccountId" required>
+          <% accts.forEach(function (a) { %><option value="<%= a.id %>" <%= String(form.fromAccountId) === String(a.id) ? 'selected' : '' %>><%= a.product %> · <%= maskAccount(a.number) %> — <%= inr(a.balance_paise) %></option><% }) %>
+        </select>
+      </div>
+
+      <% if (type === 'own') { %>
+      <div class="field">
+        <label for="to">To</label>
+        <select class="select" id="to" name="toAccountId" required>
+          <% accts.slice().reverse().forEach(function (a) { %><option value="<%= a.id %>" <%= String(form.toAccountId) === String(a.id) ? 'selected' : '' %>><%= a.product %> · <%= maskAccount(a.number) %></option><% }) %>
+        </select>
+        <% if (accts.length < 2) { %><span class="hint">You have one account. Use Neom Bank account or Other bank to pay someone else.</span><% } %>
+      </div>
+      <% } else { %>
+      <div class="field">
+        <span class="label">To</span>
+        <% if (!list.length) { %>
+        <div class="empty empty-tight"><%- ic('users') %><h3>No <%= type === 'neom' ? 'Neom Bank' : 'other bank' %> payees yet</h3><a class="btn btn-navy btn-sm" href="/netbanking/payees/new?kind=<%= type === 'neom' ? 'neom' : 'other' %>"><%- ic('plus', 'ic-sm') %> Add payee</a></div>
+        <% } else { %>
+        <div class="payee-pick" role="radiogroup">
+          <% list.forEach(function (b, i) { const cool = b.cooling_until && Date.parse(b.cooling_until) > Date.now(); %>
+          <label><input type="radio" name="beneficiaryId" value="<%= b.id %>" <%= String(form.beneficiaryId) === String(b.id) || (!form.beneficiaryId && i === 0) ? 'checked' : '' %>>
+            <span class="li sm"><%= initials(b.nickname) %></span>
+            <div><b><%= b.nickname %></b><span><%= b.bank_name === 'Neom Bank' ? '' : b.bank_name.split(' ')[0] + ' · ' %><%= maskAccount(b.account_last4) %><% if (cool) { %> · <span class="chip chip-warn chip-xs">New</span><% } %></span></div>
+          </label>
+          <% }) %>
+        </div>
+        <% } %>
+      </div>
+      <% if (type === 'other') { %>
+      <div class="field">
+        <span class="label">Mode</span>
+        <div class="seg">
+          <label><input type="radio" name="mode" value="IMPS" <%= form.mode !== 'NEFT' ? 'checked' : '' %>><span>IMPS · instant</span></label>
+          <label><input type="radio" name="mode" value="NEFT" <%= form.mode === 'NEFT' ? 'checked' : '' %>><span>NEFT · half-hourly</span></label>
+        </div>
+      </div>
+      <% } %>
+      <% } %>
+
+      <div class="field">
+        <label for="amount">Amount</label>
+        <div class="prefix"><span>₹</span><input class="input input-amt <%= error && /mount|limit|balance/i.test(error) ? 'is-invalid' : '' %>" id="amount" name="amount" inputmode="decimal" maxlength="13" placeholder="0.00" value="<%= form.amount || '' %>" required></div>
+        <div class="chips-row" data-amount-chips="amount"><button type="button" class="chip chip-plain" data-amt="1000">₹1,000</button><button type="button" class="chip chip-plain" data-amt="5000">₹5,000</button><button type="button" class="chip chip-plain" data-amt="10000">₹10,000</button></div>
+      </div>
+      <div class="field">
+        <label for="remarks">Remarks <span class="muted">(optional)</span></label>
+        <input class="input" id="remarks" name="remarks" maxlength="30" value="<%= form.remarks || '' %>" placeholder="e.g. Rent December">
+      </div>
+    </div>
+    <div class="card-foot row-between">
+      <span class="small muted"><%- ic('shield', 'ic-sm') %> You’ll confirm with your authenticator code</span>
+      <button class="btn btn-gold" type="submit" <%= type !== 'own' && !list.length ? 'disabled' : '' %>>Continue <%- ic('arrow-right') %></button>
+    </div>
+  </form>
+
+  <aside class="stack">
+    <div class="aside-card">
+      <h4>Today’s limit</h4>
+      <div class="row-between small"><span class="muted">Remaining</span><b class="num"><%= inr(head.daily, { decimals: 0 }) %></b></div>
+      <div class="meter"><%- fill(1 - head.daily / head.dailyLimit, '#C9A227', 8) %></div>
+      <div class="tiny muted">of <%= inr(head.dailyLimit, { decimals: 0 }) %> per day to payees</div>
+      <dl class="kv kv-sm sp-top-16">
+        <dt>Neom Bank, per transfer</dt><dd><%= inr(limits.perTxn.NEOM, { decimals: 0 }) %></dd>
+        <dt>IMPS, per transfer</dt><dd><%= inr(limits.perTxn.IMPS, { decimals: 0 }) %></dd>
+        <dt>NEFT, per transfer</dt><dd><%= inr(limits.perTxn.NEFT, { decimals: 0 }) %></dd>
+        <dt>New payee, first <%= limits.coolingHours() %> h</dt><dd><%= inr(limits.coolingCap, { decimals: 0 }) %></dd>
+      </dl>
+    </div>
+    <% if (cooling.length) { %>
+    <div class="aside-card">
+      <h4><%- ic('clock', 'ic-sm') %> New payees</h4>
+      <% cooling.forEach(function (b) { %><div class="row-between small sp-top-8"><span><%= b.nickname %></span><b class="num"><%= inr(b.left, { decimals: 0 }) %> left</b></div><div class="tiny muted">until <%= fmtDateTime(b.cooling_until) %></div><% }) %>
+    </div>
+    <% } %>
+    <% if (recentPays.length) { %>
+    <div class="aside-card">
+      <div class="row-between"><h4>Recent</h4><a class="small" href="/netbanking/payments">All</a></div>
+      <% recentPays.forEach(function (p) { %><a class="row-between small sp-top-8 plain" href="/netbanking/receipt/<%= p.ref %>"><span class="grow ellipsis"><%= p.payee_name %></span><b class="num"><%= inr(p.amount_paise, { decimals: 0 }) %></b></a><% }) %>
+    </div>
+    <% } %>
+  </aside>
+</div>
+<%- include('partials/bottom') %>

@@ -1,0 +1,23 @@
+<%- include('partials/auth-top') %>
+<div class="auth-grid single">
+  <section class="auth-form">
+    <div class="steps-mini"><span class="done"><b><%- ic('check', 'ic-sm') %></b> Password</span><i></i><span class="on"><b>2</b> Authenticator code</span></div>
+    <h1>Enter your code</h1>
+    <p class="sub">Hi <%= name %>, open your authenticator app and enter the 6-digit code for <b>Neom Bank</b>.</p>
+    <% if (error) { %><div class="alert alert-err sp-top-16" role="alert"><%- ic('alert') %><div><%= error %></div></div><% } %>
+    <form method="post" action="/netbanking/login/verify" class="stack sp-24" autocomplete="off">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label for="code">One-time code</label>
+        <input class="input otp-input" id="code" name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required autofocus>
+        <span class="timer" data-totp-timer><svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="#E2E8F0" stroke-width="3"/><circle class="ring-fg" cx="10" cy="10" r="8" fill="none" stroke="#C9A227" stroke-width="3" stroke-dasharray="50.3" stroke-dashoffset="0" transform="rotate(-90 10 10)"/></svg><span>New code in <b data-left>30</b> s · each code works once</span></span>
+      </div>
+      <button class="btn btn-gold btn-lg btn-block" type="submit">Log in securely</button>
+    </form>
+    <form method="post" action="/netbanking/login/cancel" class="center sp-top-16">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="linkbtn small" type="submit">Cancel and start again</button>
+    </form>
+  </section>
+</div>
+<%- include('partials/auth-bottom') %>

@@ -1,0 +1,11 @@
+<% if (me) { %><%- include('partials/top') %><% } else { %><%- include('partials/auth-top') %><% } %>
+<div class="errpage card card-pad">
+  <div class="code"><%= code %></div>
+  <h1><%= heading %></h1>
+  <p><%= message %></p>
+  <div class="actions center-actions">
+    <% if (me) { %><a class="btn btn-navy" href="/netbanking/dashboard"><%- ic('home', 'ic-sm') %> Dashboard</a><% } else { %><a class="btn btn-navy" href="/netbanking/login">Net banking login</a><% } %>
+    <a class="btn btn-line" href="/contact">Contact us</a>
+  </div>
+</div>
+<% if (me) { %><%- include('partials/bottom') %><% } else { %><%- include('partials/auth-bottom') %><% } %>

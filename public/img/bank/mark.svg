@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Neom Bank">
+  <rect width="64" height="64" rx="12" fill="#0B2545"/>
+  <path d="M17 47V17h7.2L40 37.6V17h7v30h-7.1L24 26.4V47z" fill="#FFFFFF"/>
+  <path d="M24 17h0.2L40 37.6V47L24 26.4z" fill="#C9A227"/>
+  <rect x="17" y="51" width="30" height="2.4" rx="1.2" fill="#C9A227"/>
+</svg>

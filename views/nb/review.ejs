@@ -1,0 +1,13 @@
+<%- include('partials/top') %>
+<div class="pagehead"><div><h1>Review</h1><p>Check the details before you confirm.</p></div></div>
+<%- include('partials/steps', { step: 1 }) %>
+<div class="narrow">
+  <section class="card">
+    <div class="card-body"><%- include('partials/summary') %></div>
+    <div class="card-foot row-between">
+      <form method="post" action="/netbanking/review/<%= token %>/cancel"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-ghost" type="submit">Cancel</button></form>
+      <div class="actions"><a class="btn btn-line" href="<%= pend.back %>"><%- ic('chevron-left', 'ic-sm') %> Edit</a><a class="btn btn-gold" href="/netbanking/authorise/<%= token %>">Confirm <%- ic('arrow-right') %></a></div>
+    </div>
+  </section>
+</div>
+<%- include('partials/bottom') %>

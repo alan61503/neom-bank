@@ -1,0 +1,13 @@
+<%- include('partials/head', { title: title, desc: 'Neom Bank' }) %>
+<%- include('partials/header', { segment: 'personal', active: '' }) %>
+<main id="main">
+  <section class="phero"><div class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / <%= code === 404 ? 'Page not found' : 'Error' %></div>
+    <h1><%= title %></h1>
+    <p class="lead"><%= message %></p>
+  </div></section>
+  <section class="section"><div class="wrap">
+    <div class="actions"><a class="btn btn-navy" href="/">Go to the home page</a><a class="btn btn-line" href="/netbanking">NetBanking login</a><a class="btn btn-line" href="/contact">Contact us</a></div>
+  </div></section>
+</main>
+<%- include('partials/footer') %>

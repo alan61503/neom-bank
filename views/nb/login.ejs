@@ -1,0 +1,39 @@
+<%- include('partials/auth-top') %>
+<div class="auth-grid">
+  <section class="auth-form">
+    <div class="steps-mini"><span class="on"><b>1</b> Password</span><i></i><span><b>2</b> Authenticator code</span></div>
+    <h1>Log in to Net Banking</h1>
+    <p class="sub">Personal and business customers</p>
+    <div class="stack sp-24">
+      <%- include('partials/flash') %>
+      <% if (error) { %><div class="alert alert-err" role="alert"><%- ic('alert') %><div><%= error %></div></div><% } %>
+    </div>
+    <form method="post" action="/netbanking/login" class="stack sp-24" autocomplete="off" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label for="cid">Customer ID</label>
+        <input class="input <%= error ? 'is-invalid' : '' %>" id="cid" name="customerId" inputmode="numeric" pattern="\d{8,10}" maxlength="12" autocomplete="username" value="<%= form.customerId || '' %>" required autofocus>
+        <span class="hint">8–10 digits, on your welcome letter and cheque book</span>
+      </div>
+      <div class="field">
+        <div class="row-between"><label for="pw">Password</label><a class="small" href="/netbanking/forgot">Forgot password?</a></div>
+        <div class="pw-wrap">
+          <input class="input" id="pw" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+          <button class="pw-eye" type="button" data-toggle-pw="pw" aria-label="Show password"><%- ic('eye') %></button>
+        </div>
+      </div>
+      <button class="btn btn-gold btn-lg btn-block" type="submit">Continue <%- ic('arrow-right') %></button>
+    </form>
+  </section>
+  <aside class="auth-side">
+    <h3>Before you log in</h3>
+    <ul>
+      <li><%- ic('globe') %><span>Check the address bar shows <b>neombank.in/netbanking</b>.</span></li>
+      <li><%- ic('shield') %><span>We never ask for your password, code or card PIN on a call.</span></li>
+      <li><%- ic('lock') %><span>Repeated wrong attempts lock access, for longer each time.</span></li>
+      <li><%- ic('clock') %><span>You are logged out after <%= Math.round(idleSeconds / 60) %> minutes of inactivity.</span></li>
+    </ul>
+    <div class="care">Lost card or suspicious activity?<b><%= BANK.care %></b>24×7, toll-free</div>
+  </aside>
+</div>
+<%- include('partials/auth-bottom') %>

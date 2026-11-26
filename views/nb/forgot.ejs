@@ -1,0 +1,14 @@
+<%- include('partials/auth-top') %>
+<div class="auth-grid single">
+  <section class="auth-form">
+    <h1>Forgot your password?</h1>
+    <p class="sub">For your security, passwords are reset only after we verify you.</p>
+    <div class="levels levels-1 sp-24">
+      <div class="level"><span class="lv">1</span><h3>Call us</h3><p class="small muted"><%= BANK.care %>, 24×7. Keep your Customer ID and registered mobile handy.</p></div>
+      <div class="level"><span class="lv">2</span><h3>Or visit a branch</h3><p class="small muted">Carry photo ID. A new password is issued after verification.</p></div>
+    </div>
+    <div class="alert alert-warn sp-top-16"><%- ic('shield') %><div>We will never ask for your password or authenticator code.</div></div>
+    <div class="actions sp-24"><a class="btn btn-navy" href="/netbanking/login"><%- ic('chevron-left', 'ic-sm') %> Back to login</a><a class="btn btn-line" href="/branches">Find a branch</a></div>
+  </section>
+</div>
+<%- include('partials/auth-bottom') %>

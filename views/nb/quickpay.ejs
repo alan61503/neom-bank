@@ -1,0 +1,27 @@
+<%- include('partials/top') %>
+<a class="back" href="<%= back %>"><%- ic('chevron-left') %> Back</a>
+<div class="pagehead"><div><h1><%= title %></h1></div></div>
+<%- include('partials/steps', { step: 0 }) %>
+<form class="card narrow" method="post" action="<%= action %>" novalidate data-busy>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="card-body stack">
+    <div class="auth-sum"><span class="li"><%- ic(icon) %></span><div class="grow"><b><%= payee %></b><span><%= payeeSub %></span></div></div>
+    <% if (error) { %><div class="alert alert-err" role="alert"><%- ic('alert') %><div><%= error %></div></div><% } %>
+    <div class="field">
+      <span class="label">Amount</span>
+      <div class="pick-list">
+        <% options.forEach(function (o) { %>
+        <label class="pick"><input type="radio" name="choice" value="<%= o[0] %>" <%= form.choice === o[0] ? 'checked' : '' %>><span class="grow"><b><%= o[1] %></b><% if (o[3]) { %><small><%= o[3] %></small><% } %></span><b class="num"><%= inr(o[2]) %></b></label>
+        <% }) %>
+        <label class="pick"><input type="radio" name="choice" value="other" <%= form.choice === 'other' || !options.length ? 'checked' : '' %>><span class="grow"><b>Other amount</b></span>
+          <span class="prefix pick-amt"><span>₹</span><input class="input" name="amount" inputmode="decimal" maxlength="13" placeholder="0.00" value="<%= form.amount || '' %>" aria-label="Other amount"></span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="from">Pay from</label>
+      <select class="select" id="from" name="fromAccountId"><% accts.forEach(function (a) { %><option value="<%= a.id %>" <%= String(form.fromAccountId) === String(a.id) ? 'selected' : '' %>><%= a.product %> · <%= maskAccount(a.number) %> — <%= inr(a.balance_paise) %></option><% }) %></select>
+    </div>
+  </div>
+  <div class="card-foot row-between"><span class="small muted"><%- ic('shield', 'ic-sm') %> Confirm with your authenticator code</span><button class="btn btn-gold" type="submit">Continue <%- ic('arrow-right') %></button></div>
+</form>
+<%- include('partials/bottom') %>

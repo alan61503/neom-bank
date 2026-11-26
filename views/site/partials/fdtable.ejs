@@ -1,0 +1,15 @@
+<div class="card table-wrap">
+  <table class="table">
+    <thead><tr><th>Tenure</th><th class="amt">General</th><th class="amt">Senior citizen</th><th class="amt hide-sm">₹1 lakh becomes</th></tr></thead>
+    <tbody>
+      <% rates.FD.forEach(function (r) { const days = Math.min(r.maxDays, Math.max(r.minDays, r.minDays === 7 ? 30 : r.minDays)); %>
+      <tr class="<%= r.featured ? 'row-feature' : '' %>">
+        <td><%= r.label %> <% if (r.featured) { %><span class="chip chip-gold chip-plain">Best rate</span><% } %></td>
+        <td class="amt"><%= pct(r.bps) %></td>
+        <td class="amt"><%= pct(r.bps + rates.SENIOR_EXTRA_BPS) %></td>
+        <td class="amt hide-sm muted"><%= inr(rates.maturityPaise(10000000, r.bps, days), { decimals: 0 }) %> <span class="tiny">in <%= days %> d</span></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

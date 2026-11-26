@@ -1,0 +1,58 @@
+<%- include('partials/top') %>
+<a class="back" href="/netbanking/accounts"><%- ic('chevron-left') %> Accounts</a>
+<div class="pagehead">
+  <div><h1>Statement</h1><p><%= acct.product %> · <%= maskAccount(acct.number) %></p></div>
+  <div class="actions">
+    <% if (accts.length > 1) { %>
+    <div class="seg"><% accts.forEach(function (a) { %><a href="/netbanking/accounts/<%= a.id %>" class="<%= a.id === acct.id ? 'on' : '' %>"><%= a.type === 'CURRENT' ? 'Current' : 'Savings' %> <%= maskAccount(a.number).slice(-4) %></a><% }) %></div>
+    <% } %>
+    <a class="btn btn-line" href="/netbanking/accounts/<%= acct.id %>/statement.csv?<%= qs({}) %>"><%- ic('download') %> CSV</a>
+    <button class="btn btn-line hide-sm" type="button" data-print><%- ic('print') %> Print</button>
+  </div>
+</div>
+
+<section class="summary-strip st-summary">
+  <div class="stat"><div><span>Opening · <%= fmtDate(s.from + 'T00:00:00+05:30') %></span><b><%= inr(opening) %></b></div></div>
+  <div class="stat"><div><span>Credits in period</span><b class="cr">+<%= inr(total.cr) %></b></div></div>
+  <div class="stat"><div><span>Debits in period</span><b>−<%= inr(total.dr) %></b></div></div>
+  <div class="stat"><div><span>Closing · <%= fmtDate(s.to + 'T12:00:00+05:30') %></span><b><%= inr(closing) %></b></div></div>
+</section>
+
+<section class="card sp-top-16">
+  <form class="filters" method="get" action="/netbanking/accounts/<%= acct.id %>">
+    <div class="field"><label for="f-from">From</label><input class="input <%= s.errors.from ? 'is-invalid' : '' %>" type="date" id="f-from" name="from" value="<%= s.from %>"><% if (s.errors.from) { %><span class="err"><%= s.errors.from %></span><% } %></div>
+    <div class="field"><label for="f-to">To</label><input class="input <%= s.errors.to ? 'is-invalid' : '' %>" type="date" id="f-to" name="to" value="<%= s.to %>"><% if (s.errors.to) { %><span class="err"><%= s.errors.to %></span><% } %></div>
+    <div class="field"><label for="f-type">Type</label>
+      <select class="select" id="f-type" name="type"><option value="ALL">All</option><option value="CR" <%= s.type === 'CR' ? 'selected' : '' %>>Credits</option><option value="DR" <%= s.type === 'DR' ? 'selected' : '' %>>Debits</option></select></div>
+    <div class="field f-search"><label for="f-q">Search</label><input class="input" type="search" id="f-q" name="q" maxlength="40" value="<%= s.search %>" placeholder="Name, UPI, reference"></div>
+    <div class="field"><label class="sr-only" for="f-go">Apply</label><button class="btn btn-navy" id="f-go" type="submit"><%- ic('filter', 'ic-sm') %> Apply</button></div>
+  </form>
+  <% if (!rows.length) { %>
+  <div class="empty"><%- ic('search') %><h3>No transactions</h3><p>Try a wider date range or clear the search.</p></div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Date</th><th>Description</th><th class="hide-sm">Reference</th><th class="amt">Amount</th><th class="amt hide-sm">Balance</th></tr></thead>
+      <tbody>
+        <% rows.forEach(function (t) { %>
+        <tr>
+          <td class="nowrap"><%= fmtDate(t.posted_at) %><div class="tiny muted"><%= fmtTime(t.posted_at) %></div></td>
+          <td><div class="row"><span class="txi sm <%= t.dir === 'CR' ? 'in' : '' %> hide-sm"><%- ic(txIcon(t)) %></span><div class="grow"><div class="narr"><%= txTitle(t.narration) %></div><div class="tiny muted ellipsis-2"><%= t.category %> · <%= t.narration %></div></div></div></td>
+          <td class="hide-sm tiny muted refno"><%= t.ref %></td>
+          <td class="amt <%= t.dir === 'CR' ? 'cr' : '' %>"><%= t.dir === 'CR' ? '+' : '−' %><%= inr(t.amount_paise) %></td>
+          <td class="amt hide-sm muted"><%= inr(t.balance_after) %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <span><%= total.n %> transaction<%= total.n === 1 ? '' : 's' %> · page <%= page %> of <%= pages %></span>
+    <div class="pg">
+      <% if (page > 1) { %><a class="btn btn-line btn-sm" href="?<%= qs({ page: page - 1 }) %>"><%- ic('chevron-left', 'ic-sm') %> Newer</a><% } %>
+      <% if (page < pages) { %><a class="btn btn-line btn-sm" href="?<%= qs({ page: page + 1 }) %>">Older <%- ic('chevron-right', 'ic-sm') %></a><% } %>
+    </div>
+  </div>
+  <% } %>
+</section>
+<%- include('partials/bottom') %>

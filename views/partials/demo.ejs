@@ -1,0 +1,11 @@
+<%# Presenter notes drawer — hidden by default, toggled from the top bar.
+    Carries the rubric → screen mapping that used to sit on the page itself. %>
+<aside class="presenter-notes" id="presenter-notes" hidden aria-label="Presenter notes for this screen">
+  <div class="pn-head"><span class="pn-tag">Presenter notes</span><button class="icon-btn pn-close" id="pn-close" type="button" aria-label="Close presenter notes"><svg class="ic"><use href="/img/icons.svg#logout"></use></svg></button></div>
+  <dl class="pn-body">
+    <dt>Report section</dt><dd><%= section %></dd>
+    <dt>What this screen shows</dt><dd><%= what %></dd>
+    <dt>Rubric criterion</dt><dd><%= rubric %></dd>
+  </dl>
+  <p class="pn-foot small muted">The full rubric → screen mapping is in <code>DEMO_MAPPING.md</code>.</p>
+</aside>

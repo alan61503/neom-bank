@@ -1,0 +1,30 @@
+<%- include('partials/auth-top') %>
+<div class="auth-grid single wide">
+  <section class="auth-form">
+    <div class="steps-mini"><span class="done"><b><%- ic('check', 'ic-sm') %></b> Password</span><i></i><span class="on"><b>2</b> Link authenticator</span></div>
+    <h1>Secure your login</h1>
+    <p class="sub">Welcome, <%= name %>. Link an authenticator app once; you will use it at every login and to approve payments.</p>
+    <% if (error) { %><div class="alert alert-err sp-top-16" role="alert"><%- ic('alert') %><div><%= error %></div></div><% } %>
+    <ol class="enrol-steps">
+      <li><b>1</b><span>Open Google Authenticator, Microsoft Authenticator or any TOTP app.</span></li>
+      <li><b>2</b><span>Scan this QR code.</span></li>
+    </ol>
+    <div class="qr-box">
+      <img src="<%= qr %>" alt="QR code to link your authenticator app" width="168" height="168">
+      <div class="stack-sm">
+        <span class="small muted">Can’t scan? Enter this key:</span>
+        <div class="secret" id="secret"><%= secret %></div>
+        <button class="btn btn-line btn-sm" type="button" data-copy="secret">Copy key</button>
+      </div>
+    </div>
+    <form method="post" action="/netbanking/login/enrol" class="stack sp-24" autocomplete="off">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label for="code"><b class="badge-num">3</b> Enter the 6-digit code shown in the app</label>
+        <input class="input otp-input" id="code" name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required>
+      </div>
+      <button class="btn btn-gold btn-lg btn-block" type="submit">Link and log in</button>
+    </form>
+  </section>
+</div>
+<%- include('partials/auth-bottom') %>

@@ -1,0 +1,57 @@
+/* phish.css — styles for the phishing awareness screens only (loaded from the
+   phishing views via <link rel="stylesheet" href="/css/phish.css">). Kept apart
+   from the shared styles.css. Strict CSP: no inline styles, classes only. */
+
+/* ---- real-email delivery status strip -------------------------------------- */
+.phish-mailbar {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 14px 18px; border-radius: 12px; margin: 16px 0;
+  background: #0b1f3a; color: #fff; border: 1px solid #0b1f3a;
+}
+.phish-mailbar.off { background: #11284a; }
+.phish-mailbar .pm-ic {
+  flex: 0 0 auto; width: 34px; height: 34px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #c9a227; color: #0b1f3a;
+}
+.phish-mailbar .pm-ic .ic { width: 20px; height: 20px; }
+.phish-mailbar .pm-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.phish-mailbar .pm-title { font-weight: 700; letter-spacing: .02em; }
+.phish-mailbar .pm-sub { font-size: .82rem; color: #cdd8ee; }
+.phish-mailbar .pm-sub code { color: #ffd77a; background: rgba(255, 255, 255, .08); padding: 1px 6px; border-radius: 5px; }
+.phish-mailbar .pm-pill {
+  margin-left: auto; font-size: .72rem; font-weight: 700; letter-spacing: .06em;
+  padding: 5px 11px; border-radius: 999px; text-transform: uppercase;
+}
+.phish-mailbar .pm-pill.live { background: #1f8f54; color: #fff; }
+.phish-mailbar .pm-pill.sim { background: #c9a227; color: #0b1f3a; }
+
+/* ---- "email sent" confirmation --------------------------------------------- */
+.phish-sent {
+  display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+  padding: 12px 16px; border-radius: 10px; margin: 12px 0;
+  background: #ecf7ef; border: 1px solid #b7e0c3; color: #14532d;
+}
+.phish-sent.fail { background: #fdeeee; border-color: #f0b7b7; color: #7a1f1f; }
+.phish-sent.skip { background: #eef2fb; border-color: #c6d3ef; color: #223a69; }
+.phish-sent .ps-ic { flex: 0 0 auto; }
+.phish-sent .ps-body { min-width: 0; }
+.phish-sent .ps-body b { display: block; }
+.phish-sent .ps-id {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: .78rem;
+  word-break: break-all; opacity: .85;
+}
+
+/* ---- MFA lesson callout ---------------------------------------------------- */
+.phish-mfa {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 12px; padding: 10px 14px; border-radius: 9px;
+  background: rgba(201, 162, 39, .14); border: 1px solid rgba(201, 162, 39, .5);
+  font-size: .9rem;
+}
+.phish-mfa .ic { flex: 0 0 auto; width: 18px; height: 18px; color: #c9a227; }
+.phish-mfa b { color: inherit; }
+
+@media (max-width: 640px) {
+  .phish-mailbar .pm-pill { margin-left: 0; }
+}

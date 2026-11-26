@@ -1,0 +1,12 @@
+<%- include('partials/top') %>
+<div class="pagehead"><div><h1>Notifications</h1><p><%= rows.filter(function (n) { return !n.read_at; }).length %> unread</p></div>
+  <form method="post" action="/netbanking/notifications/read"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-line" type="submit"><%- ic('check') %> Mark all read</button></form></div>
+<section class="card">
+  <% if (!rows.length) { %><div class="empty"><%- ic('bell') %><h3>You’re all caught up</h3></div><% } else { rows.forEach(function (n) { %>
+  <div class="notif <%= n.read_at ? '' : 'unread' %>">
+    <span class="ni <%= n.kind === 'SECURITY' ? 'sec' : n.kind === 'TXN' ? 'txn' : 'svc' %>"><%- ic(n.kind === 'SECURITY' ? 'shield' : n.kind === 'TXN' ? 'rupee' : 'request', 'ic-sm') %></span>
+    <div class="grow"><b><%= n.title %></b><p><%= n.body %></p><time><%= fmtDateTime(n.at) %></time></div>
+  </div>
+  <% }); } %>
+</section>
+<%- include('partials/bottom') %>

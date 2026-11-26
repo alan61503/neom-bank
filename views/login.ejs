@@ -1,0 +1,19 @@
+<%- include('partials/authshell') %>
+<div class="steps-dots"><span class="on">1</span> Password <span>2</span> Authenticator <span>3</span> Portal</div>
+<h2>Sign in</h2>
+<p class="sub">Use your staff username and password.</p>
+<% if (error) { %>
+  <div class="notice n-err" role="alert"><b><%= error %></b>
+    <% if (/locked/i.test(error)) { %><div class="lock-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="small mt">A security administrator can unlock the account from Users &amp; MFA.</div><% } %>
+  </div>
+<% } %>
+<form method="post" action="/staff/login" autocomplete="on">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div><label for="u">Username</label><input id="u" name="username" autocomplete="username" required maxlength="64" autofocus></div>
+  <div><label for="p">Password</label>
+    <div class="pw-wrap"><input id="p" name="password" type="password" autocomplete="current-password" required maxlength="200">
+      <button class="icon-btn" type="button" data-toggle-pw="p" aria-label="Show password"><svg class="ic"><use href="/img/icons.svg#eye"></use></svg></button></div></div>
+  <button class="btn btn-navy" type="submit"><svg class="ic"><use href="/img/icons.svg#lock"></use></svg>Sign in</button>
+</form>
+<p class="small mt"><a href="/staff">Continue read-only &rarr;</a></p>
+<%- include('partials/authend') %>

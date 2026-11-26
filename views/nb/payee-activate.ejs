@@ -1,0 +1,26 @@
+<%- include('partials/top') %>
+<a class="back" href="/netbanking/payees"><%- ic('chevron-left') %> Payees</a>
+<div class="pagehead"><div><h1>Activate payee</h1></div></div>
+<%- include('partials/steps', { step: 1, stepNames: ['Payee details', 'Activate with code', 'Ready to pay'] }) %>
+<div class="narrow">
+  <section class="card">
+    <div class="card-body">
+      <div class="auth-sum">
+        <span class="li"><%= initials(ben.nickname) %></span>
+        <div class="grow"><b><%= ben.nickname %></b><span><%= ben.name %> · <%= ben.bank_name %> · <%= maskAccount(ben.account_last4) %> · <%= ben.ifsc %></span></div>
+      </div>
+      <% if (error) { %><div class="alert alert-err sp-top-16" role="alert"><%- ic('alert') %><div><%= error %></div></div><% } %>
+      <form method="post" action="/netbanking/payees/<%= ben.id %>/activate" class="stack sp-24" autocomplete="off" data-busy>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label for="code">Authenticator code</label>
+          <input class="input otp-input" id="code" name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required autofocus>
+          <span class="timer" data-totp-timer><svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="#E2E8F0" stroke-width="3"/><circle class="ring-fg" cx="10" cy="10" r="8" fill="none" stroke="#C9A227" stroke-width="3" stroke-dasharray="50.3" stroke-dashoffset="0" transform="rotate(-90 10 10)"/></svg><span>New code in <b data-left>30</b> s</span></span>
+        </div>
+        <div class="alert alert-info"><%- ic('clock') %><div>Up to <b><%= inr(coolCap, { decimals: 0 }) %></b> in the first <%= coolHours %> hours after activation.</div></div>
+        <button class="btn btn-gold btn-lg btn-block" type="submit"><%- ic('lock') %> Activate payee</button>
+      </form>
+    </div>
+  </section>
+</div>
+<%- include('partials/bottom') %>

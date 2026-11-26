@@ -1,0 +1,29 @@
+<%- include('partials/top') %>
+<div class="pagehead"><div><h1>Cards</h1><p>Block, unblock and set limits instantly</p></div></div>
+<div class="card-grid">
+  <% cards.forEach(function (c) { %>
+  <section class="card card-tile">
+    <a class="plain" href="/netbanking/cards/<%= c.id %>"><%- include('partials/cardart', { c: c }) %></a>
+    <div class="row-between sp-top-16">
+      <div><b><%= c.product %></b><div class="tiny muted"><%= maskCard(c.last4) %></div></div>
+      <span class="chip <%= c.status === 'ACTIVE' ? 'chip-ok' : c.status === 'TEMP_BLOCKED' ? 'chip-warn' : 'chip-danger' %>"><%= CARD_STATUS[c.status] %></span>
+    </div>
+    <% if (c.kind === 'CREDIT') { %>
+    <div class="limit-use sp-top-16">
+      <div class="row-between small"><span class="muted">Used <%= inr(c.outstanding, { decimals: 0 }) %></span><span class="muted">Limit <%= inr(c.credit_limit, { decimals: 0 }) %></span></div>
+      <div class="meter"><%- fill(c.outstanding / c.credit_limit, '#C9A227', 8) %></div>
+    </div>
+    <% } %>
+    <div class="actions sp-top-16">
+      <a class="btn btn-navy btn-sm" href="/netbanking/cards/<%= c.id %>"><%- ic('key', 'ic-sm') %> Manage</a>
+      <% if (c.status === 'ACTIVE') { %>
+      <form method="post" action="/netbanking/cards/<%= c.id %>/block"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-line btn-sm" type="submit"><%- ic('lock', 'ic-sm') %> Block</button></form>
+      <% } else if (c.status === 'TEMP_BLOCKED') { %>
+      <form method="post" action="/netbanking/cards/<%= c.id %>/unblock"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-line btn-sm" type="submit"><%- ic('unlock', 'ic-sm') %> Unblock</button></form>
+      <% } %>
+      <% if (c.kind === 'CREDIT' && c.outstanding > 0) { %><a class="btn btn-gold btn-sm" href="/netbanking/cards/<%= c.id %>/pay">Pay <%= inr(c.outstanding, { decimals: 0 }) %></a><% } %>
+    </div>
+  </section>
+  <% }) %>
+</div>
+<%- include('partials/bottom') %>

@@ -1,0 +1,23 @@
+<%- include('partials/top') %>
+<a class="back" href="/netbanking/security"><%- ic('chevron-left') %> Security</a>
+<div class="pagehead"><div><h1>Change authenticator</h1><p>New phone? Link a new app. The old one stops working.</p></div></div>
+<%- include('partials/steps', { step: stage === 'verify' ? 0 : 1, stepNames: ['Verify it’s you', 'Scan new code', 'Done'] }) %>
+<form class="card narrow" method="post" action="/netbanking/profile/authenticator" novalidate autocomplete="off" data-busy>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="stage" value="<%= stage === 'verify' ? 'verify' : 'confirm' %>">
+  <div class="card-body stack">
+    <% if (error) { %><div class="alert alert-err" role="alert"><%- ic('alert') %><div><%= error %></div></div><% } %>
+    <% if (stage === 'verify') { %>
+    <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" maxlength="128" autocomplete="current-password" required></div>
+    <div class="field"><label for="code">Code from your current app</label><input class="input otp-input" id="code" name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required></div>
+    <% } else { %>
+    <div class="qr-box">
+      <img src="<%= qr %>" alt="QR code for your new authenticator" width="168" height="168">
+      <div class="stack-sm"><span class="small muted">Scan with the new app, or enter:</span><div class="secret" id="secret"><%= secret %></div><button class="btn btn-line btn-sm" type="button" data-copy="secret">Copy key</button></div>
+    </div>
+    <div class="field"><label for="code">Code from the new app</label><input class="input otp-input" id="code" name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required autofocus></div>
+    <% } %>
+  </div>
+  <div class="card-foot right"><button class="btn btn-gold" type="submit"><%= stage === 'verify' ? 'Continue' : 'Link new app' %></button></div>
+</form>
+<%- include('partials/bottom') %>

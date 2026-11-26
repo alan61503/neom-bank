@@ -1,0 +1,24 @@
+<%- include('partials/top') %>
+<div class="pagehead"><div><h1>Accounts</h1><p><%= accts.length %> account<%= accts.length === 1 ? '' : 's' %> · balances as of <%= fmtDateTime(new Date().toISOString()) %></p></div></div>
+<div class="stack">
+  <% accts.forEach(function (a) { %>
+  <section class="card">
+    <div class="acct-row">
+      <article class="acct <%= a.type === 'CURRENT' ? 'current' : '' %>">
+        <div><div class="a-type"><%= a.type === 'CURRENT' ? 'Current account' : 'Savings account' %></div><div class="a-no"><%= a.product %></div></div>
+        <div><div class="a-bal-l">Available balance</div><div class="a-bal"><%= inr(a.balance_paise).slice(0, -3) %><small><%= inr(a.balance_paise).slice(-3) %></small></div></div>
+        <div class="a-actions"><a class="gold" href="/netbanking/pay?from=<%= a.id %>"><%- ic('transfer') %> Transfer</a><a href="/netbanking/accounts/<%= a.id %>"><%- ic('doc') %> Statement</a></div>
+      </article>
+      <dl class="kv acct-kv">
+        <dt>Account number</dt><dd class="num"><%= a.number.replace(/(\d{3})(\d{2})(\d+)/, '$1 $2 $3') %></dd>
+        <dt>IFSC</dt><dd><%= a.branch_ifsc %></dd>
+        <dt>Branch</dt><dd><%= branchName[a.branch_ifsc] || a.branch_ifsc %></dd>
+        <dt>Nominee</dt><dd><%= a.nominee || 'Not registered' %></dd>
+        <dt>Opened</dt><dd><%= fmtDate(a.opened_at) %></dd>
+        <dt>Status</dt><dd><span class="chip chip-ok"><%= a.status === 'ACTIVE' ? 'Active' : a.status %></span></dd>
+      </dl>
+    </div>
+  </section>
+  <% }) %>
+</div>
+<%- include('partials/bottom') %>

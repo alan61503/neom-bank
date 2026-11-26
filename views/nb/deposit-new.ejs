@@ -1,0 +1,29 @@
+<%- include('partials/top') %>
+<a class="back" href="/netbanking/deposits"><%- ic('chevron-left') %> Fixed deposits</a>
+<div class="pagehead"><div><h1>Open fixed deposit</h1><% if (senior) { %><p><span class="chip chip-gold chip-plain">Senior citizen +<%= pct(rates.SENIOR_EXTRA_BPS) %></span></p><% } %></div></div>
+<%- include('partials/steps', { step: 0, stepNames: ['Details', 'Confirm', 'Done'] }) %>
+<div class="flow">
+  <form class="card" method="post" action="/netbanking/deposits/new" novalidate data-busy data-fd-form data-slabs="<%= JSON.stringify(rates.FD.map(function (r) { return [r.minDays, r.maxDays, r.bps]; })) %>" data-senior="<%= senior ? rates.SENIOR_EXTRA_BPS : 0 %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="card-body stack">
+      <% if (error) { %><div class="alert alert-err" role="alert"><%- ic('alert') %><div><%= error %></div></div><% } %>
+      <div class="field"><label for="amount">Amount</label>
+        <div class="prefix"><span>₹</span><input class="input input-amt" id="amount" name="amount" inputmode="decimal" maxlength="13" placeholder="10,000 minimum" value="<%= form.amount || '' %>" required></div></div>
+      <div class="field"><span class="label">Tenure</span>
+        <div class="tenure-pick">
+          <% rates.TENURES.forEach(function (t) { const b = rates.fdRateBps(t.days, senior); %>
+          <label><input type="radio" name="days" value="<%= t.days %>" <%= String(form.days) === String(t.days) ? 'checked' : '' %>><span><b><%= t.label %></b><small><%= pct(b) %></small></span></label>
+          <% }) %>
+        </div>
+      </div>
+      <div class="field"><label for="acct">Debit from</label>
+        <select class="select" id="acct" name="accountId"><% accts.forEach(function (a) { %><option value="<%= a.id %>" <%= String(form.accountId) === String(a.id) ? 'selected' : '' %>><%= a.product %> · <%= maskAccount(a.number) %> — <%= inr(a.balance_paise) %></option><% }) %></select></div>
+    </div>
+    <div class="card-foot row-between"><span class="small muted">Interest compounded quarterly (181 days and above)</span><button class="btn btn-gold" type="submit">Continue <%- ic('arrow-right') %></button></div>
+  </form>
+  <aside class="calc-out fd-preview" aria-live="polite">
+    <div><div class="label">At maturity</div><div class="big" id="fdp-mat">—</div></div>
+    <dl class="kv"><dt>Interest</dt><dd id="fdp-int">—</dd><dt>Rate</dt><dd id="fdp-rate">—</dd><dt>Matures on</dt><dd id="fdp-date">—</dd></dl>
+  </aside>
+</div>
+<%- include('partials/bottom') %>

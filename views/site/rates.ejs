@@ -1,0 +1,28 @@
+<%- include('partials/head', { title: 'Interest Rates', desc: 'Neom Bank interest rates on savings accounts, fixed deposits and loans.' }) %>
+<%- include('partials/header', { segment: 'personal', active: 'Rates' }) %>
+<main id="main">
+  <section class="phero"><div class="wrap">
+    <div class="crumbs"><a href="/">Home</a> / Rates</div>
+    <h1>Interest rates</h1>
+    <p class="lead">Effective <%= rates.EFFECTIVE %>. Rates are per annum.</p>
+  </div></section>
+  <nav class="subnav" aria-label="On this page"><div class="wrap"><a href="#savings">Savings</a><a href="#fd">Fixed deposits</a><a href="#loans">Loans</a></div></nav>
+  <section class="section-tight" id="savings"><div class="wrap">
+    <div class="section-head"><div><hr class="rule-gold"><h2>Savings account</h2></div></div>
+    <div class="card table-wrap"><table class="table"><thead><tr><th>End-of-day balance</th><th class="amt">Rate</th></tr></thead>
+      <tbody><% rates.SAVINGS.forEach(function (s) { %><tr><td><%= s.slab %></td><td class="amt"><%= pct(s.bps) %></td></tr><% }) %></tbody></table></div>
+    <p class="tiny muted sp-top">Interest is calculated on the daily closing balance and credited quarterly.</p>
+  </div></section>
+  <section class="section-tight" id="fd"><div class="wrap">
+    <div class="section-head"><div><hr class="rule-gold"><h2>Fixed deposits</h2><p>Domestic deposits below ₹3 crore</p></div><a class="btn btn-navy" href="/netbanking/login">Book online</a></div>
+    <%- include('partials/fdtable') %>
+    <p class="tiny muted sp-top">Premature withdrawal: <%= pct(rates.PREMATURE_PENALTY_BPS) %> below the rate for the period run. No interest within 7 days.</p>
+  </div></section>
+  <section class="section-tight" id="loans"><div class="wrap">
+    <div class="section-head"><div><hr class="rule-gold"><h2>Loans</h2></div><a class="more" href="/loans#emi">EMI calculator <%- ic('arrow-right') %></a></div>
+    <div class="card table-wrap"><table class="table"><thead><tr><th>Loan</th><th class="amt">From</th><th class="amt">Up to</th><th class="hide-sm">Max tenure</th><th class="hide-sm">Processing fee</th></tr></thead>
+      <tbody><% loanList.forEach(function (l) { %><tr><td class="strong"><%= l.name %></td><td class="amt"><%= pct(l.fromBps) %></td><td class="amt"><%= pct(l.toBps) %></td><td class="hide-sm"><%= l.maxTenureYears %> yr</td><td class="hide-sm"><%= l.fee %></td></tr><% }) %></tbody></table></div>
+  </div></section>
+  <div class="section-tight"></div>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,39 @@
+<%- include('head') %>
+<% const on = function (p) { return here === p || here.indexOf(p + '/') === 0 ? 'on' : ''; }; %>
+<body class="nb" data-idle="<%= idleSeconds %>">
+<a class="skip" href="#main">Skip to content</a>
+<div class="app" id="app">
+  <header class="app-top">
+    <a class="brand" href="/netbanking/dashboard" aria-label="Dashboard"><img src="/img/bank/logo-light.svg" alt="Neom Bank" width="157" height="32"></a>
+    <span class="sp"></span>
+    <a class="iconbtn" href="/netbanking/notifications" aria-label="Notifications<%= me.unread ? ` (${me.unread} unread)` : '' %>"><%- ic('bell') %><% if (me.unread) { %><span class="dot"><%= me.unread > 9 ? '9+' : me.unread %></span><% } %></a>
+    <div class="who"><b><%= me.name %></b><span>Customer ID <%= me.id %></span></div>
+    <a class="avatar" href="/netbanking/profile" aria-label="Profile"><%= me.initials %></a>
+    <form method="post" action="/netbanking/logout" class="logout-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn btn-on-dark btn-sm" type="submit"><%- ic('logout', 'ic-sm') %> <span class="hide-sm">Logout</span></button>
+    </form>
+  </header>
+  <aside class="side" id="side" aria-label="Net banking menu">
+    <nav>
+      <a href="/netbanking/dashboard" class="<%= on('/netbanking/dashboard') %>"><%- ic('home') %> Dashboard</a>
+      <a href="/netbanking/accounts" class="<%= on('/netbanking/accounts') %>"><%- ic('wallet') %> Accounts</a>
+      <div class="grp">Pay</div>
+      <a href="/netbanking/pay" class="<%= on('/netbanking/pay') || on('/netbanking/review') || on('/netbanking/authorise') || on('/netbanking/receipt') %>"><%- ic('transfer') %> Transfer money</a>
+      <a href="/netbanking/payees" class="<%= on('/netbanking/payees') %>"><%- ic('users') %> Payees</a>
+      <a href="/netbanking/bills" class="<%= on('/netbanking/bills') %>"><%- ic('bill') %> Bill payments</a>
+      <a href="/netbanking/payments" class="<%= on('/netbanking/payments') %>"><%- ic('doc') %> Payment history</a>
+      <div class="grp">Products</div>
+      <a href="/netbanking/cards" class="<%= on('/netbanking/cards') %>"><%- ic('card') %> Cards</a>
+      <a href="/netbanking/deposits" class="<%= on('/netbanking/deposits') %>"><%- ic('deposit') %> Fixed deposits</a>
+      <div class="grp">Services</div>
+      <a href="/netbanking/services" class="<%= on('/netbanking/services') %>"><%- ic('request') %> Service requests</a>
+      <a href="/netbanking/notifications" class="<%= on('/netbanking/notifications') %>"><%- ic('bell') %> Notifications</a>
+      <a href="/netbanking/profile" class="<%= on('/netbanking/profile') %>"><%- ic('user') %> Profile</a>
+      <a href="/netbanking/security" class="<%= on('/netbanking/security') %>"><%- ic('shield') %> Security</a>
+    </nav>
+    <div class="side-foot">Need help? <%= BANK.care %><br>24×7 card blocking</div>
+  </aside>
+  <main class="main" id="main">
+    <div class="main-inner">
+      <%- include('flash') %>

@@ -1,0 +1,53 @@
+<%- include('partials/header') %>
+<link rel="stylesheet" href="/css/phish.css">
+<div class="page-head"><div><div class="eyebrow">Campaign dashboard</div><h1>Campaign #<%= c.id %>: <%= c.subject %></h1>
+  <p class="lead">From <b><%= c.from_name %></b> &lt;<span class="mono"><%= c.from_addr %></span>&gt; · defences <b><%= c.controls_on ? 'ON' : 'OFF' %></b> · <%= ago(c.created_at) %></p></div>
+  <div class="btn-row"><a class="btn" href="/staff/phish">&larr; Campaigns</a><a class="btn btn-blue" href="/staff/phish/mailbox?emp=<%= msgs.length ? msgs[0].employee_id : '' %>">Open a recipient's mailbox</a></div></div>
+
+<div class="outcome <%= c.decision === 'delivered' ? 'o-red' : 'o-blue' %>"><svg class="ic"><use href="/img/icons.svg#<%= c.decision === 'delivered' ? 'alarm' : 'shield' %>"></use></svg><span class="big"><%= c.decision.toUpperCase() %></span><span class="small"><% reasons.forEach(function (r) { %><%= r %> <% }); %></span></div>
+
+<% if (mail.configured && mailSent) { %>
+  <% if (mailSent.ok) { %>
+    <div class="phish-sent"><span class="ps-ic"><svg class="ic"><use href="/img/icons.svg#mail"></use></svg></span>
+      <span class="ps-body"><b>Real email delivered to <%= mailSent.to %></b><span class="ps-id">message-id <%= mailSent.messageId %></span></span></div>
+  <% } else if (mailSent.skipped) { %>
+    <div class="phish-sent skip"><span class="ps-ic"><svg class="ic"><use href="/img/icons.svg#shield"></use></svg></span>
+      <span class="ps-body"><b>No real email sent — gateway <%= mailSent.decision %></b><span>Email delivery is ON, but the blue-team controls stopped this lure, so nothing reached <%= mailSent.to %>.</span></span></div>
+  <% } else { %>
+    <div class="phish-sent fail"><span class="ps-ic"><svg class="ic"><use href="/img/icons.svg#alarm"></use></svg></span>
+      <span class="ps-body"><b>Real email NOT sent</b><span class="ps-id"><%= mailSent.error %></span></span></div>
+  <% } %>
+<% } else if (mail.configured) { %>
+    <div class="phish-sent skip"><span class="ps-ic"><svg class="ic"><use href="/img/icons.svg#mail"></use></svg></span>
+      <span class="ps-body"><b>Real email delivery is ON</b><span>Delivered lures are also emailed to <%= mail.to %> (the only allowed recipient).</span></span></div>
+<% } %>
+
+<div class="card" data-funnel-url="/staff/api/phish/campaign/<%= c.id %>"><div class="card-head"><h2>Funnel</h2><span class="small muted"><span class="dot live"></span> live</span></div>
+  <div class="fbars">
+    <% [['Sent', 'sent', 'w-gold'], ['Delivered', 'delivered', 'w-red'], ['Quarantined', 'quarantined', 'w-blue'], ['Rejected', 'rejected', 'w-blue'], ['Opened', 'opened', 'w-gold'], ['Clicked', 'clicked', 'w-red'], ['Typed password', 'submitted', 'w-red'], ['Reported', 'reported', 'w-ok']].forEach(function (b) { %>
+      <div class="fbar"><span class="lbl"><%= b[0] %></span><span class="track"><span class="fill <%= b[2] %>" data-fk="f.<%= b[1] %>" data-w="<%= f.sent ? Math.round(f[b[1]] / f.sent * 100) : 0 %>"></span></span><span class="val" data-k="f.<%= b[1] %>"><%= f[b[1]] %></span></div>
+    <% }); %>
+  </div>
+  <% if (can('phish.run')) { %><div class="btn-row mt">
+    <form method="post" action="/staff/phish/campaign/<%= c.id %>/simulate" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn" type="submit">Model remaining staff reactions</button></form>
+    <% if (f.quarantined) { %><form method="post" action="/staff/phish/campaign/<%= c.id %>/release" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn" type="submit">Release from quarantine (shows banners)</button></form><% } %>
+    <form method="post" action="/staff/phish/campaign/<%= c.id %>/purge" class="inline" data-confirm="Purge this campaign from every mailbox?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-blue" type="submit">Purge from all mailboxes</button></form>
+  </div><% } %>
+</div>
+
+<div class="grid g2 mt">
+  <div class="card blue"><h2>Gateway analysis</h2>
+    <h3>SPF / DKIM / DMARC</h3><div class="codebox"><%= authHeader %></div>
+    <p class="small">spf=<b><%= c.spf || '—' %></b> · dkim=<b><%= c.dkim || '—' %></b> · dmarc=<b><%= c.dmarc || '—' %></b></p>
+    <h3 class="mt">Phishing score: <span class="badge <%= c.score >= 60 ? 'b-critical' : c.score >= 25 ? 'b-high' : 'b-ok' %>"><%= c.score %>/100 <%= c.verdict %></span></h3>
+    <table class="tbl compact"><tbody><% indicators.forEach(function (i) { %><tr><td><span class="badge b-high">+<%= i.weight %></span></td><td><b><%= i.title %></b><div class="small muted wrap-any"><%= i.detail %></div></td></tr><% }); %></tbody></table>
+    <% if (banners.length) { %><h3 class="mt">Banners added to delivered / released copies</h3><% banners.forEach(function (b) { %><div class="mail-banner <%= /EXTERNAL/.test(b) ? 'ext' : '' %>"><%= b %></div><% }); %><% } %></div>
+  <div class="card"><h2>Recipients</h2><table class="tbl compact"><thead><tr><th>Employee</th><th>Folder</th><th>Opened</th><th>Clicked</th><th>Submitted</th><th>Reported</th></tr></thead><tbody>
+    <% msgs.forEach(function (m) { %><tr><td><a href="/staff/phish/mailbox?emp=<%= m.employee_id %><%= m.folder === 'quarantine' ? '&folder=quarantine' : '' %>"><%= m.emp_name %></a><div class="small muted"><%= m.department %></div></td>
+      <td><span class="badge <%= m.folder === 'inbox' ? 'b-critical' : 'b-ok' %>"><%= m.folder %></span></td>
+      <td class="small"><%= m.opened_at ? 'yes' : '' %></td><td class="small <%= m.clicked_at ? 'warn' : '' %>"><%= m.clicked_at ? 'yes' : '' %></td><td class="small <%= m.submitted_at ? 'warn' : '' %>"><%= m.submitted_at ? 'yes (not stored)' : '' %></td><td class="small ok"><%= m.reported_at ? 'yes' : '' %></td></tr><% }); %>
+  </tbody></table>
+  <% if (alerts.length) { %><h3 class="mt">SOC alerts for this campaign</h3><% alerts.forEach(function (a) { %><div class="alert-card sev-<%= a.severity %> mb"><div class="meta"><span class="badge b-<%= a.severity %>"><%= a.severity %></span><b><%= a.rule %></b><span class="badge b-info"><%= a.mitre_id %></span><span class="badge"><%= a.status %></span></div><div class="small"><%= a.detail %></div></div><% }); %><% } %></div>
+</div>
+<details class="card mt more"><summary>Raw message as received by the gateway</summary><pre class="codebox"><%= c.raw %></pre></details>
+<%- include('partials/footer', { scripts: ['attack'] }) %>
